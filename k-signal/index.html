@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>K-Signal — Korea's shelf, decided for yours</title>
+<meta name="description" content="Weekly Korean beauty intelligence in English, plus a 48-hour SKU decision pack: Korea vs global prices, translated Korean review themes, and the margin math for your marketplace." />
+<style>
+  :root{
+    --ink:#0e1116;
+    --ink-2:#39424f;
+    --ink-3:#6b7686;
+    --line:#e5e8ee;
+    --bg:#ffffff;
+    --bg-2:#f7f8fa;
+    --accent:#0f6b5c;
+    --accent-2:#e8f3f0;
+    --hot:#c2410c;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(14,17,22,.04), 0 8px 24px rgba(14,17,22,.06);
+    --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0}
+  h1{font-size:clamp(34px,5vw,58px);font-weight:800}
+  h2{font-size:clamp(26px,3.2vw,38px);font-weight:800}
+  h3{font-size:19px;font-weight:700}
+  p{margin:0}
+  .muted{color:var(--ink-3)}
+  .small{font-size:13px}
+
+  /* nav */
+  header.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px;text-decoration:none}
+  .logo .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-2)}
+  .nav-links{display:flex;gap:26px;align-items:center}
+  .nav-links a{text-decoration:none;font-size:14px;color:var(--ink-2);font-weight:600}
+  .nav-links a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .06s ease, background .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#0c574b}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:#c9cfd9}
+  .btn-sm{padding:9px 16px;font-size:14px}
+  @media (max-width:820px){ .nav-links a:not(.btn){display:none} }
+
+  /* hero */
+  .hero{padding:72px 0 40px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:-30% -10% auto -10%;height:520px;background:radial-gradient(60% 60% at 30% 20%, #eaf4f1 0%, rgba(234,244,241,0) 70%);pointer-events:none}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;position:relative}
+  @media (max-width:940px){ .hero-grid{grid-template-columns:1fr;gap:36px} .hero{padding-top:52px} }
+  .hero p.lede{font-size:19px;color:var(--ink-2);margin-top:20px;max-width:560px}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--ink-3)}
+  .trust span{display:inline-flex;align-items:center;gap:7px}
+  .tick{width:16px;height:16px;border-radius:50%;background:var(--accent-2);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+
+  /* card in hero: preview table */
+  .preview{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}
+  .preview table{min-width:440px}
+  .preview .ph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg-2)}
+  .preview .ph b{font-size:13px}
+  .pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--accent-2);color:var(--accent)}
+  .pill.hot{background:#fdeee5;color:var(--hot)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;background:#fff}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .tag.gap{background:#fdeee5;color:var(--hot)}
+  .tag.ok{background:var(--accent-2);color:var(--accent)}
+  .tag.mid{background:#eef1f6;color:#475569}
+
+  /* proof strip */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)}
+  .strip-in{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .strip-in>div{padding:22px 24px;border-right:1px solid var(--line)}
+  .strip-in>div:last-child{border-right:none}
+  .strip b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .strip span{font-size:13px;color:var(--ink-3)}
+  @media (max-width:820px){ .strip-in{grid-template-columns:1fr} .strip-in>div{border-right:none;border-bottom:1px solid var(--line)} .strip-in>div:last-child{border-bottom:none} }
+
+  section{padding:76px 0}
+  section[id],div[id]{scroll-margin-top:80px}
+  .sec-head{max-width:720px}
+  .sec-head p{margin-top:14px;font-size:17px;color:var(--ink-2)}
+
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:40px}
+  @media (max-width:820px){ .cards{grid-template-columns:1fr} }
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:#fff}
+  .card .ico{width:38px;height:38px;border-radius:10px;background:var(--accent-2);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-weight:800}
+  .card p{margin-top:10px;color:var(--ink-2);font-size:15px}
+  .card ul{margin:12px 0 0;padding-left:18px;color:var(--ink-2);font-size:14.5px}
+  .card li{margin:6px 0}
+
+  /* sample band */
+  .band{background:var(--ink);color:#fff;border-radius:22px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  @media (max-width:900px){ .band{grid-template-columns:1fr;padding:32px} }
+  .band h2{color:#fff}
+  .band p{color:#c9d2de;margin-top:14px}
+  .band .quote{border-left:3px solid #2dd4bf;padding-left:18px;margin-top:24px;color:#e6ecf3;font-size:15.5px}
+  .band .quote em{display:block;margin-top:6px;font-style:normal;color:#93a2b5;font-size:12.5px}
+  .kbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:20px}
+  .kbox .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:14px}
+  .kbox .row:last-child{border-bottom:none}
+  .kbox .row span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+
+  /* pricing */
+  .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:42px;align-items:stretch}
+  @media (max-width:900px){ .pricing{grid-template-columns:1fr} }
+  .price{border:1px solid var(--line);border-radius:16px;padding:28px;background:#fff;display:flex;flex-direction:column}
+  .price.featured{border:2px solid var(--accent);box-shadow:var(--shadow);position:relative}
+  .price.featured:after{content:"Most chosen";position:absolute;top:-12px;left:24px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .price .name{font-weight:800;font-size:15px;letter-spacing:.02em}
+  .price .amt{font-size:40px;font-weight:800;letter-spacing:-.03em;margin-top:12px}
+  .price .amt small{font-size:14px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+  .price .sub{color:var(--ink-3);font-size:13.5px;margin-top:6px;min-height:36px}
+  .price ul{list-style:none;padding:0;margin:20px 0 24px;font-size:14.5px;color:var(--ink-2)}
+  .price li{padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:9px}
+  .price li:last-child{border-bottom:none}
+  .price li .tick{flex:0 0 auto;margin-top:3px}
+  .price .btn{margin-top:auto}
+
+  /* form */
+  .form-sec{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  @media (max-width:900px){ .form-grid{grid-template-columns:1fr;gap:32px} }
+  form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+  .field{margin-bottom:16px}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+  input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-2);border-color:var(--accent)}
+  textarea{min-height:88px;resize:vertical}
+  form .btn{width:100%;margin-top:6px}
+  .form-note{font-size:12.5px;color:var(--ink-3);margin-top:12px;text-align:center}
+  .ok-msg{display:none;background:var(--accent-2);border:1px solid #bfe0d9;color:#0b4f45;border-radius:12px;padding:14px 16px;font-size:14px;margin-bottom:16px}
+  .ok-msg.show{display:block}
+  .err{color:#b42318;font-size:12.5px;margin-top:6px;display:none}
+  .err.show{display:block}
+
+  /* faq */
+  details{border-bottom:1px solid var(--line);padding:18px 0}
+  summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";color:var(--ink-3);font-weight:700}
+  details[open] summary:after{content:"–"}
+  details p{margin-top:12px;color:var(--ink-2);font-size:15px;max-width:760px}
+
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--ink-3);font-size:13px}
+  .foot-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .foot-in a{color:var(--ink-2);text-decoration:none}
+  .foot-in a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><span class="dot"></span> K-Signal</a>
+    <nav class="nav-links">
+      <a href="#inside">What's inside</a>
+      <a href="#sample">Sample</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary btn-sm" href="#request">Get Issue #01 free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Korea → your marketplace</div>
+        <h1 style="margin-top:14px">Korea's shelf, decided for yours.</h1>
+        <p class="lede">
+          Every Monday: what moved on Korea's beauty charts, in English — and every working day:
+          a 48-hour <strong>SKU decision pack</strong> that answers the only question that pays rent.
+          <em>Will this product make money on my marketplace, at my price?</em>
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#request">Get Issue #01 free</a>
+          <a class="btn btn-ghost" href="#pricing">See what a pack costs</a>
+        </div>
+        <div class="trust">
+          <span><i class="tick">✓</i> Korean sources read natively</span>
+          <span><i class="tick">✓</i> Real review quotes, not summaries</span>
+          <span><i class="tick">✓</i> No card for the sample</span>
+        </div>
+      </div>
+
+      <div class="preview" aria-label="Preview of Korea vs global ranking data">
+        <div class="ph">
+          <b>Korea vs Olive Young Global · 16 Dec 2026</b>
+          <span class="pill">Live data</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Product (Korea)</th><th>Korea ₩</th><th>Global</th><th>Read</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Torriden ceramide lip essence set</td><td class="num">7,500</td><td class="num">#76</td><td><span class="tag gap">Korea leads</span></td></tr>
+            <tr><td class="num">2</td><td>Bringgreen bamboo lip essence 3-pack</td><td class="num">9,200</td><td class="num">—</td><td><span class="tag gap">White space</span></td></tr>
+            <tr><td class="num">4</td><td>AESTURA Atobarrier 365 cream set</td><td class="num">25,500</td><td class="num">#4</td><td><span class="tag ok">Both markets</span></td></tr>
+            <tr><td class="num">5</td><td>MEDIHEAL Essential mask 10+1</td><td class="num">10,000</td><td class="num">#1</td><td><span class="tag mid">Margin closed</span></td></tr>
+            <tr><td class="num">10</td><td>Anua PDRN capsule serum set</td><td class="num">27,450</td><td class="num">#2</td><td><span class="tag ok">2.2× spread</span></td></tr>
+          </tbody>
+        </table>
+        <div style="padding:12px 16px;border-top:1px solid var(--line);background:var(--bg-2)" class="small muted">
+          Prices as shown on the live Korean page on 16 Dec 2026. Ranking ≠ sales.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF STRIP -->
+  <div class="strip">
+    <div class="wrap strip-in">
+      <div><b>+57.5%</b><span>Korean cosmetics exports, Oct 2026 — US$1.44bn, the highest October on record</span></div>
+      <div><b>8 of 10</b><span>of Korea's top-selling products that day were gift sets — list prices overstate cost by 40–55%</span></div>
+      <div><b>2.2×</b><span>verified gap on one bundle: ₩27,450 in Korea vs US$45.88 on the global store</span></div>
+    </div>
+  </div>
+
+  <!-- WHAT'S INSIDE -->
+  <section id="inside">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">The pack</div>
+        <h2 style="margin-top:12px">Rankings are free. The decision isn't.</h2>
+        <p>Anyone can screenshot a chart — and now several newsletters do it for nothing. What costs money is the step after: translating Korean review language into a listing, and doing the math for your marketplace before you wire money.</p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="ico">1</div>
+          <h3>Korea ↔ your market, side by side</h3>
+          <p>The same SKU on the Korean shelf and on the international shelf — with unit price, bundle structure and rank gap. We show where the global catalogue hasn't caught up.</p>
+          <ul>
+            <li>Won price → your currency, per ml or per sheet</li>
+            <li>Which bundle the rank is actually built on</li>
+            <li>Products in Korea's top 50 missing from the global top 50</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ico">2</div>
+          <h3>What Korean reviewers actually say</h3>
+          <p>Verbatim quotes — translated, dated, with reviewer age and skin type — plus the pattern behind them. "속건조" is not "dry"; "겉돎" is not "greasy". Those distinctions become your ad copy and your objection handling.</p>
+          <ul>
+            <li>Top 3 praise themes with quotes</li>
+            <li>Top 3 complaints, and which skin types raise them</li>
+            <li>Claim language you can legally use in your market</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ico">3</div>
+          <h3>The margin math, before you order</h3>
+          <p>Landed cost, referral fee, fulfilment, freight — at your marketplace's rates, at three price points. If the numbers don't work, we say so and you save the order.</p>
+          <ul>
+            <li>Three scenarios: conservative / market / premium</li>
+            <li>Break-even units and cash tied up</li>
+            <li>A clear verdict: source / watch / skip</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ico">4</div>
+          <h3>Korea-side execution</h3>
+          <p>We don't buy or ship stock. We prepare the part that needs Korean: supplier and brand outreach, MOQ and price quotes, English label and CPNP/FDA checklist, sample requests.</p>
+          <ul>
+            <li>Quote request sent in Korean, replies summarised in English</li>
+            <li>Authorisation / invoice documents your marketplace will ask for</li>
+            <li>Sample coordination before you commit to a carton</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAMPLE BAND -->
+  <section id="sample" style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <div class="eyebrow" style="color:#5eead4">Issue #01 · Week of 16 Dec 2026</div>
+          <h2 style="margin-top:12px">"Korea's #1 product is a ₩7,500 lip essence — and the global store hasn't caught up."</h2>
+          <p>Eight of Korea's top ten were gift sets this week. Torriden's lip essence led the domestic chart and sat at #76 internationally. Bringgreen's #2 product wasn't listed globally at all. That kind of gap is the whole product.</p>
+          <div class="quote">
+            "Absorbs like water, no stickiness, a subtle glow — I'd recommend it as a daily serum for dry skin."
+            <em>Korean reviewer, 23F dry skin, 4.5★ — Anua PDRN serum, translated from Glowpick</em>
+          </div>
+        </div>
+        <div class="kbox" aria-label="Sample pack contents">
+          <div class="row"><span>Korea top-10 vs global rank</span><span>10 SKUs</span></div>
+          <div class="row"><span>Gap list (Korea-only / global-only)</span><span>30 SKUs</span></div>
+          <div class="row"><span>Deep dives with review quotes</span><span>3 products</span></div>
+          <div class="row"><span>Illustrative margin table</span><span>3 SKUs</span></div>
+          <div class="row"><span>Next 2 weeks: what to watch</span><span>4 signals</span></div>
+          <div style="margin-top:16px"><a class="btn btn-primary btn-sm" href="k-signal-issue-01.pdf" target="_blank" rel="noopener">Download Issue #01 PDF</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Pricing</div>
+        <h2 style="margin-top:12px">Pay per decision, not per seat.</h2>
+        <p>Start with the free brief. Buy a pack when you are about to place an order. Retain us when sourcing becomes weekly work.</p>
+      </div>
+
+      <div class="pricing">
+        <div class="price">
+          <div class="name">THE BRIEF</div>
+          <div class="amt">$0<small> / week</small></div>
+          <div class="sub">The English weekly on Korea's charts. Free, forever, no card.</div>
+          <ul>
+            <li><span class="tick">✓</span> Monday email: top movers, new entries, Korea↔global gaps</li>
+            <li><span class="tick">✓</span> Unit-price view, not sticker price</li>
+            <li><span class="tick">✓</span> One "early call" per issue</li>
+            <li><span class="tick">✓</span> Archive access</li>
+          </ul>
+          <a class="btn btn-ghost" href="#request">Get the brief</a>
+        </div>
+
+        <div class="price featured">
+          <div class="name">DECISION PACK</div>
+          <div class="amt">$149<small> / 3 SKUs</small></div>
+          <div class="sub">Delivered in 48 hours. The one you buy before wiring money.</div>
+          <ul>
+            <li><span class="tick">✓</span> 3 SKUs: Korea vs your market, unit price</li>
+            <li><span class="tick">✓</span> Review themes with translated quotes</li>
+            <li><span class="tick">✓</span> Margin math at your marketplace's fees</li>
+            <li><span class="tick">✓</span> Label / certification checklist per SKU</li>
+            <li><span class="tick">✓</span> Source / watch / skip verdict</li>
+            <li><span class="tick">✓</span> 30-min call to walk through it</li>
+          </ul>
+          <a class="btn btn-primary" href="https://opsdesk17.gumroad.com/l/afjgiy" target="_blank" rel="noopener">Book a pack — $149</a>
+        </div>
+
+        <div class="price">
+          <div class="name">STUDIO</div>
+          <div class="amt">$499<small> / month</small></div>
+          <div class="sub">For importers and multi-store sellers sourcing every week.</div>
+          <ul>
+            <li><span class="tick">✓</span> 4 packs a month (12 SKUs)</li>
+            <li><span class="tick">✓</span> Korea-side outreach: quotes, MOQs, samples</li>
+            <li><span class="tick">✓</span> Alerts when a watched SKU moves or discounts</li>
+            <li><span class="tick">✓</span> Quarterly category review</li>
+            <li><span class="tick">✓</span> Priority turnaround (24h)</li>
+          </ul>
+          <a class="btn btn-ghost" href="#request">Start a conversation</a>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:18px">Prices in USD. Packs are research and outreach only — we don't buy inventory, pay suppliers or ship goods. Cancel the retainer any time.</p>
+    </div>
+  </section>
+
+  <!-- REQUEST FORM -->
+  <section class="form-sec" id="request">
+    <div class="wrap form-grid">
+      <div>
+        <div class="eyebrow">Start here</div>
+        <h2 style="margin-top:12px">Get Issue #01, free — plus one SKU diagnosed.</h2>
+        <p style="margin-top:16px;color:var(--ink-2);font-size:16px">
+          Tell us your marketplace and the category you sell. We'll send the sample issue and a one-page
+          read on a single Korean SKU you're considering. No card, no call unless you want one.
+        </p>
+        <div class="trust" style="margin-top:26px">
+          <span><i class="tick">✓</i> Reply within 2 business days</span>
+          <span><i class="tick">✓</i> Your email is not sold or shared</span>
+          <span><i class="tick">✓</i> Unsubscribe in one click</span>
+        </div>
+        <div style="margin-top:34px;padding:20px;border:1px solid var(--line);border-radius:14px;background:#fff">
+          <div class="small muted" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px">Who this is for</div>
+          <p style="margin-top:8px;font-size:14.5px;color:var(--ink-2)">
+            Amazon FBA and TikTok Shop sellers adding K-beauty · indie beauty retailers and EU/Gulf/LatAm importers ·
+            distributors defending an assortment · brand teams checking who is undercutting them.
+          </p>
+        </div>
+      </div>
+
+      <form id="waitlist" novalidate>
+        <div class="ok-msg" id="okMsg" role="status" aria-live="polite">
+          <strong>Thanks — that's saved on this page.</strong><br>
+          This demo form doesn't send anything yet. Connect it to your email tool before launch.
+        </div>
+
+        <div class="field">
+          <label for="email">Work email</label>
+          <input id="email" name="email" type="email" placeholder="you@store.com" autocomplete="email" required />
+          <div class="err" id="emailErr">Please enter a valid email address.</div>
+        </div>
+
+        <div class="field">
+          <label for="market">Where do you sell?</label>
+          <select id="market" name="market">
+            <option>Amazon US</option>
+            <option>Amazon EU / UK</option>
+            <option>TikTok Shop (US)</option>
+            <option>TikTok Shop (other)</option>
+            <option>Shopee / Lazada (SEA)</option>
+            <option>Mercado Libre (LatAm)</option>
+            <option>Amazon.ae / Noon (Gulf)</option>
+            <option>Own Shopify store</option>
+            <option>Offline retail / distribution</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="category">What are you sourcing?</label>
+          <select id="category" name="category">
+            <option>Skincare — serum / ampoule</option>
+            <option>Skincare — cream / barrier</option>
+            <option>Sun care</option>
+            <option>Masks &amp; toner pads</option>
+            <option>Cleansing</option>
+            <option>Colour makeup</option>
+            <option>Hair &amp; body</option>
+            <option>Inner beauty / supplements</option>
+            <option>Not decided yet</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sku">A SKU you're considering (optional)</label>
+          <textarea id="sku" name="sku" placeholder="Product or brand name, or the Korean listing link."></textarea>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Send me Issue #01 + one SKU read</button>
+        <p class="form-note">Demo form · nothing is transmitted. Connect to your email provider to go live.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap" style="max-width:900px">
+      <div class="sec-head">
+        <div class="eyebrow">FAQ</div>
+        <h2 style="margin-top:12px">Fair questions</h2>
+      </div>
+
+      <details open>
+        <summary>Isn't this just a scraped bestseller list? Free newsletters already do that.</summary>
+        <p>They do, and several do it well — that's why the brief is free. The paid part starts where a list stops: unit-price normalisation against gift-set bundles, translated review language tied to skin type, the landed-cost math at your marketplace's fees, and Korean-side supplier outreach. If you only need the ranking, take a free newsletter.</p>
+      </details>
+
+      <details>
+        <summary>How is this different from a Korea market-research agency?</summary>
+        <p>Research firms sell market context — category growth, consumer sentiment, M&amp;A. Useful for a brand entering Korea. This is the opposite direction: you are buying from Korea, and you need a specific answer on three SKUs within 48 hours, before the price moves.</p>
+      </details>
+
+      <details>
+        <summary>Do you buy and ship the products?</summary>
+        <p>No. We don't take inventory, pay suppliers or act as importer of record. We prepare the Korean side — quotes, MOQs, samples, authorisation documents — and your forwarder or the brand ships.</p>
+      </details>
+
+      <details>
+        <summary>Which markets do you cover?</summary>
+        <p>The brief is global and in English. Packs are priced for the marketplace you name; margin math uses that marketplace's fee structure. The corridors we know best are Amazon US/EU, TikTok Shop, Gulf and LatAm — tell us yours and we'll say honestly whether we can price it well.</p>
+      </details>
+
+      <details>
+        <summary>What if the answer is "don't buy"?</summary>
+        <p>That happens, often — the top of Korea's chart is already priced out of resale on the international store. A "skip" verdict with the numbers behind it is a successful pack; it saved you a container.</p>
+      </details>
+
+      <details>
+        <summary>Refunds?</summary>
+        <p>If a pack misses the agreed scope (marketplace, three SKUs, 48 hours), we redo it or refund it. Not if you simply dislike the verdict.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>
+      <div style="font-weight:800;color:var(--ink);letter-spacing:-.01em">K-Signal</div>
+      <div style="margin-top:6px">Independent Korean beauty intelligence · Seoul</div>
+    </div>
+    <div style="max-width:520px">
+      Not affiliated with CJ Olive Young, Hwahae, Glowpick or any brand named. Rankings are public data and change daily;
+      figures in samples are dated. Research and outreach only — no inventory, no import, no investment advice.
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var form = document.getElementById('waitlist');
+    var email = document.getElementById('email');
+    var err = document.getElementById('emailErr');
+    var ok = document.getElementById('okMsg');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v = (email.value || '').trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+      if(!valid){
+        err.classList.add('show');
+        email.focus();
+        ok.classList.remove('show');
+        return;
+      }
+      err.classList.remove('show');
+      ok.classList.add('show');
+      ok.scrollIntoView({behavior:'smooth', block:'center'});
+      form.querySelector('button[type=submit]').textContent = 'Request received (demo)';
+    });
+    email.addEventListener('input', function(){ err.classList.remove('show'); });
+  })();
+</script>
+</body>
+</html>

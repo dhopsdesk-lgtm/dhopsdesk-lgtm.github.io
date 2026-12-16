@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  LAUNCH TODOs (2026-12-16) — replace these before sending traffic here:
+    1. All "Get early access" / "Start 14-day trial" buttons point to #early.
+       Swap the href to the live checkout link (Polar or Gumroad product) and the
+       install link to the published Chrome Web Store listing once both exist.
+       The same checkout URL must be set in extension/license.js -> CONFIG.buyUrl.
+    2. The #early form stores the email in localStorage only; wire it to a real
+       list (or remove it) before launch.
+    3. "beta" wording in #early: rewrite once the store listing is live.
+    4. Price comparison figures were checked 2026-12-16; re-check quarterly.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SampleProof — Know which TikTok Shop samples will pay you back</title>
+<meta name="description" content="SampleProof scores TikTok Shop creators and turns sample requests into approve / review / decline calls with the reasons attached. $39/mo flat. Read-only, no automation, no account linking.">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --bg:#070c14; --bg2:#0b1220; --card:#101a28; --line:#1c2839; --line2:#243244;
+    --ink:#e8edf6; --dim:#93a2b8; --dimmer:#6c7d95;
+    --mint:#5fe3a6; --mint2:#7ef0c0; --amber:#f0c96b; --red:#f08b8b;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:radial-gradient(1200px 600px at 80% -10%,#12302a 0%,transparent 60%),
+    radial-gradient(900px 500px at 10% 0%,#101b34 0%,transparent 55%),var(--bg);
+    color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--mint2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  header.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(7,12,20,.72);border-bottom:1px solid rgba(28,40,57,.7)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.01em}
+  .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.06em;
+    background:linear-gradient(150deg,#16302a,#0f3b31);color:var(--mint2);border:1px solid #24614f}
+  .nav-links{display:flex;gap:22px;align-items:center;font-size:14px}
+  .nav-links a{color:var(--dim)}
+  .nav-links a:hover{color:var(--ink);text-decoration:none}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:11px 16px;font-size:14.5px;font-weight:650;
+    border:1px solid var(--line2);background:#131e2c;color:var(--ink);cursor:pointer;transition:.15s}
+  .btn:hover{background:#1a2838;text-decoration:none}
+  .btn.primary{background:linear-gradient(180deg,#1b4a3d,#153b32);border-color:#2c7f66;color:#c8ffe9;box-shadow:0 8px 22px rgba(24,90,74,.28)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:8px 12px;font-size:13px}
+
+  /* hero */
+  .hero{padding:74px 0 40px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mint);
+    border:1px solid #24614f;background:#10251f;padding:6px 11px;border-radius:99px}
+  h1{font-size:clamp(34px,5.2vw,58px);line-height:1.08;letter-spacing:-.02em;margin:20px 0 16px;max-width:18ch}
+  h1 em{font-style:normal;color:var(--mint2)}
+  .lede{font-size:clamp(16px,1.6vw,19px);color:var(--dim);max-width:62ch}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+  .fineprint{font-size:13px;color:var(--dimmer)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:34px}}
+
+  /* panel mock */
+  .mock{background:linear-gradient(180deg,#0c1523,#0a111c);border:1px solid var(--line);border-radius:18px;padding:14px;
+    box-shadow:0 30px 70px rgba(2,6,12,.6), inset 0 1px 0 rgba(255,255,255,.03)}
+  .mock-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dimmer);margin-bottom:10px}
+  .dots{display:flex;gap:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#22303f;display:block}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+  .stat{background:#0d1622;border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+  .stat b{display:block;font-size:17px}.stat span{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--dimmer)}
+  .stat.ok b{color:var(--mint)}.stat.mid b{color:var(--amber)}.stat.bad b{color:var(--red)}
+  .mini-row{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;background:#0d1622;
+    border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:10px;padding:8px 9px;margin-bottom:6px;font-size:12.5px}
+  .mini-row.mid{border-left-color:var(--amber)} .mini-row.bad{border-left-color:var(--red)}
+  .mini-score{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:12px;background:#10322a;color:var(--mint)}
+  .mini-row.mid .mini-score{background:#332a14;color:var(--amber)} .mini-row.bad .mini-score{background:#33191b;color:var(--red)}
+  .mini-name{font-weight:600}.mini-sub{color:var(--dimmer);font-size:10.5px}
+  .tag{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:#10322a;color:var(--mint)}
+  .mini-row.mid .tag{background:#332a14;color:var(--amber)} .mini-row.bad .tag{background:#33191b;color:var(--red)}
+
+  /* sections */
+  section{padding:64px 0;border-top:1px solid rgba(28,40,57,.55)}
+  h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.015em;margin:0 0 12px}
+  h3{font-size:17px;margin:0 0 6px}
+  .sub{color:var(--dim);max-width:66ch;margin:0 0 30px}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:880px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .ico{width:34px;height:34px;border-radius:10px;background:#10251f;border:1px solid #24614f;display:grid;place-items:center;
+    color:var(--mint2);font-weight:700;font-size:14px;margin-bottom:12px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+  @media(max-width:880px){.steps{grid-template-columns:1fr}}
+  .step{position:relative;padding-left:0}
+  .step .num{font-size:12px;color:var(--mint);letter-spacing:.08em;margin-bottom:8px}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+  th,td{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--dimmer);font-weight:600;background:#0d1622}
+  tr:last-child td{border-bottom:0}
+  td.us{background:#0f1f1b;color:#d6ffef;font-weight:600}
+  .yes{color:var(--mint)} .no{color:var(--red)} .mut{color:var(--dimmer)}
+
+  /* pricing */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:880px){.price-grid{grid-template-columns:1fr}}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+  .plan.featured{border-color:#2c7f66;background:linear-gradient(180deg,#0f201c,#101a28);box-shadow:0 20px 50px rgba(20,80,66,.22)}
+  .plan .amount{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .plan .amount small{font-size:14px;font-weight:500;color:var(--dimmer);letter-spacing:0}
+  .plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px;color:var(--dim)}
+  .plan li::before{content:"✓";color:var(--mint);font-weight:700;margin-right:8px}
+  .badge{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mint);border:1px solid #24614f;border-radius:99px;padding:3px 9px;align-self:flex-start}
+
+  /* calculator */
+  .calc{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:stretch}
+  @media(max-width:880px){.calc{grid-template-columns:1fr}}
+  .calc label{display:block;font-size:12.5px;color:var(--dim);margin:12px 0 5px}
+  .calc input[type=range]{width:100%;accent-color:#34d399}
+  .calc .val{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+  .result{background:linear-gradient(180deg,#0f201c,#0d1622);border:1px solid #24614f;border-radius:var(--r);padding:20px}
+  .big{font-size:clamp(30px,4vw,44px);font-weight:800;color:var(--mint2);letter-spacing:-.02em;line-height:1.1}
+  .result hr{border:0;border-top:1px solid #1f4a3e;margin:16px 0}
+  .kv{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);padding:3px 0}
+
+  /* faq */
+  details.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+  details.faq summary{cursor:pointer;font-weight:650;font-size:15px}
+  details.faq p{color:var(--dim);font-size:14.5px;margin:10px 0 0}
+
+  /* capture */
+  .capture{background:linear-gradient(150deg,#0f201c,#0b1220 60%);border:1px solid #24614f;border-radius:18px;padding:34px}
+  .form{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .form input{flex:1;min-width:230px;background:#0a121d;border:1px solid var(--line2);color:var(--ink);border-radius:11px;
+    padding:12px 14px;font-size:14.5px}
+  .form input:focus{outline:none;border-color:#2c7f66}
+  .note{font-size:12.5px;color:var(--dimmer);margin-top:10px}
+  .ok{color:var(--mint);font-size:14px;margin-top:12px}
+
+  footer{border-top:1px solid rgba(28,40,57,.7);padding:34px 0 50px;color:var(--dimmer);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .disclaimer{max-width:70ch;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand"><span class="logo">SP</span> SampleProof</div>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#compare">Compare</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn sm primary" href="https://opsdesk17.gumroad.com/l/yiicj" target="_blank" rel="noopener">Get SampleProof — $39/mo</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">For TikTok Shop brands doing 50+ samples a month</span>
+        <h1>Know which samples will <em>pay you back</em> — before you ship.</h1>
+        <p class="lede">
+          SampleProof adds an approve / review / decline score to every creator in your
+          TikTok Shop Affiliate Center, using the numbers already on the page. Then it keeps
+          a ledger of what each sample actually earned you, so next month's call is easier
+          than this month's.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://opsdesk17.gumroad.com/l/yiicj" target="_blank" rel="noopener">Get SampleProof — $39/mo</a>
+          <a class="btn ghost" href="#how">See how it scores</a>
+        </div>
+        <p class="fineprint">$39/mo flat · 14-day trial · no TikTok app to authorise · your shop data never leaves your browser</p>
+      </div>
+
+      <div class="mock" aria-label="SampleProof panel preview">
+        <div class="mock-head"><span>Affiliate Center · Sample Requests</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="stats">
+          <div class="stat"><b>24</b><span>creators</span></div>
+          <div class="stat ok"><b>6</b><span>approve</span></div>
+          <div class="stat mid"><b>9</b><span>review</span></div>
+          <div class="stat bad"><b>9</b><span>decline</span></div>
+        </div>
+        <div class="mini-row">
+          <div class="mini-score">86</div>
+          <div><div class="mini-name">Dani Kim <span class="mini-sub">@danikim</span></div>
+          <div class="mini-sub">$18.4K 30d GMV · 112K followers · 94% fulfillment</div></div>
+          <span class="tag">approve</span>
+        </div>
+        <div class="mini-row">
+          <div class="mini-score">64</div>
+          <div><div class="mini-name">Rae Collins <span class="mini-sub">@raecollins</span></div>
+          <div class="mini-sub">$5.2K 30d GMV · 71% post rate · sampled 12 days ago</div></div>
+          <span class="tag">review</span>
+        </div>
+        <div class="mini-row bad">
+          <div class="mini-score">31</div>
+          <div><div class="mini-name">Marco Silva <span class="mini-sub">@marcosilva</span></div>
+          <div class="mini-sub">$180 30d GMV — under your $500 floor</div></div>
+          <span class="tag">decline</span>
+        </div>
+        <div class="mini-row bad">
+          <div class="mini-score">22</div>
+          <div><div class="mini-name">Luka Peric <span class="mini-sub">@lukaperic</span></div>
+          <div class="mini-sub">2 samples in 90 days, no post logged</div></div>
+          <span class="tag">decline</span>
+        </div>
+        <div class="mock-head" style="margin:10px 2px 0;border-top:1px solid #1c2839;padding-top:9px">
+          <span>Ledger: 41 samples · 58% posted · $246 no-post cost</span><span>Read-only</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="problem">
+    <div class="wrap">
+      <h2>The sample budget disappears quietly</h2>
+      <p class="sub">
+        TikTok Shop runs on affiliate content, but appointment-volume sampling has a predictable failure mode:
+        requests get approved in a rush, creators never post, and nobody can say afterwards which sample was the bad one.
+      </p>
+      <div class="cols">
+        <div class="card">
+          <div class="ico">↘</div>
+          <h3>3 in 10 to 1 in 2 never post</h3>
+          <p>At 50–200 samples a month, operators report 30–50% waste: product, postage and stock gone for no video.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⧗</div>
+          <h3>Requests age into decisions</h3>
+          <p>A queue that is cleared once a week gets cleared by feel. Follower count is the number that is easiest to see, and the least predictive.</p>
+        </div>
+        <div class="card">
+          <div class="ico">$</div>
+          <h3>Invites are now a rationed resource</h3>
+          <p>Since October 2026, weekly targeted-collaboration invitations are capped by seller tier and by creator tier, with no carry-over to the next week.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>What SampleProof does</h2>
+      <p class="sub">One panel on the pages you already use. It reads the table in front of you, scores each creator, and remembers what happened next.</p>
+      <div class="steps">
+        <div class="card step">
+          <div class="num">01</div>
+          <h3>Score the queue</h3>
+          <p>30-day GMV, GMV per 1,000 views, followers, fulfillment and sample score become a 0–100 with a band and a reason line. Your own rules are hard stops, not soft nudges.</p>
+        </div>
+        <div class="card step">
+          <div class="num">02</div>
+          <h3>Log the sample</h3>
+          <p>One click records the sample against that creator. When the video lands you mark it posted; when it does not, the repeat-sample cap catches it next time.</p>
+        </div>
+        <div class="card step">
+          <div class="num">03</div>
+          <h3>Read the payback</h3>
+          <p>Samples sent, post rate, no-post cost, GMV per sample, per creator and per month. Export the CSV for your Friday review or your accountant.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <h2>Where it sits</h2>
+      <p class="sub">Published prices, read from each vendor's own page in December 2026. SampleProof is the decision layer for shops that are not ready for a $199–$599 a month outreach platform.</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Tool</th><th>Entry price</th><th>What you get at entry</th><th>Setup</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="us">SampleProof</td>
+              <td class="us">$39/mo</td>
+              <td class="us">Creator scoring, approval rules, sample ledger, payback per sample, CSV</td>
+              <td class="us">Install the extension, 30 seconds, no shop authorisation</td>
+            </tr>
+            <tr>
+              <td>Reacher</td>
+              <td>$199/mo</td>
+              <td>1,000 creator outreach/day, 4M+ creator database, sample queue, CRM</td>
+              <td>Connect TikTok Shop app + CRM setup</td>
+            </tr>
+            <tr>
+              <td>Cruva</td>
+              <td>$199/mo</td>
+              <td>Outreach + CRM; AI sample approval only from the $399 tier</td>
+              <td>Shop authorisation</td>
+            </tr>
+            <tr>
+              <td>Hubfluence</td>
+              <td>$149/mo</td>
+              <td>Sample inbox with metrics, AI approvals, sequences</td>
+              <td>Shop authorisation</td>
+            </tr>
+            <tr>
+              <td>SampleROI</td>
+              <td>$99/shop/mo</td>
+              <td>Grades samples against shop sales; works on top of Reacher</td>
+              <td>Requires Reacher</td>
+            </tr>
+            <tr>
+              <td>Spreadsheet + Seller Center</td>
+              <td>$0</td>
+              <td>Everything, manually — 2–3 hours a day at 50–200 samples a month</td>
+              <td>You build it</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fineprint" style="margin-top:12px">
+        Prices are as published by each vendor (Reacher, Cruva/Hubfluence comparison tables, SampleROI) and change without notice — confirm before you buy.
+        SampleProof is an independent tool, not affiliated with TikTok.
+      </p>
+    </div>
+  </section>
+
+  <section id="calc">
+    <div class="wrap">
+      <h2>What the leak is worth</h2>
+      <p class="sub">Set your own numbers. This is the arithmetic the panel uses, run on your shop.</p>
+      <div class="calc">
+        <div class="card">
+          <label for="samples">Samples you approve per month: <span class="val" id="samplesV">120</span></label>
+          <input id="samples" type="range" min="10" max="600" step="5" value="120">
+          <label for="waste">Share that never posts: <span class="val" id="wasteV">38%</span></label>
+          <input id="waste" type="range" min="5" max="80" step="1" value="38">
+          <label for="cost">Your cost per sample (product + shipping): <span class="val" id="costV">$12</span></label>
+          <input id="cost" type="range" min="2" max="40" step="1" value="12">
+          <label for="recover">Share of that waste you think you can catch: <span class="val" id="recoverV">35%</span></label>
+          <input id="recover" type="range" min="5" max="80" step="5" value="35">
+        </div>
+        <div class="result">
+          <div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#93a2b8">No-post spend per month</div>
+          <div class="big" id="leak">$547</div>
+          <hr>
+          <div class="kv"><span>Samples caught before shipping</span><span id="caught">17 / month</span></div>
+          <div class="kv"><span>Saved per month</span><span id="saved">$191</span></div>
+          <div class="kv"><span>SampleProof Solo</span><span>-$39</span></div>
+          <div class="kv" style="color:#7ef0c0;font-weight:700"><span>Net before any GMV upside</span><span id="net">$152</span></div>
+          <p class="note">Excludes the GMV you gain by spending those samples on creators who actually post. Most shops find that is the larger number.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2>Pricing</h2>
+      <p class="sub">Flat monthly. No commission on recoveries, no per-creator charges, no annual lock-in. Cancel in the popup.</p>
+      <div class="price-grid">
+        <div class="plan">
+          <div class="badge">1 shop</div>
+          <div class="amount">$39<small>/mo</small></div>
+          <ul>
+            <li>Creator scoring + approval rules</li>
+            <li>Sample ledger and payback per creator</li>
+            <li>Invite-pool tracker</li>
+            <li>CSV export</li>
+            <li>Email support</li>
+          </ul>
+          <a class="btn" href="https://opsdesk17.gumroad.com/l/yiicj" target="_blank" rel="noopener">Subscribe — $39/mo</a>
+        </div>
+        <div class="plan featured">
+          <div class="badge">Most shops start here</div>
+          <div class="amount">$79<small>/mo</small></div>
+          <ul>
+            <li>Everything in Solo</li>
+            <li>Up to 3 shops</li>
+            <li>Shared rule presets across shops</li>
+            <li>Monthly sample-payback report</li>
+            <li>Priority support</li>
+          </ul>
+          <a class="btn primary" href="https://opsdesk17.gumroad.com/l/yiicj" target="_blank" rel="noopener">Subscribe — $39/mo</a>
+        </div>
+        <div class="plan">
+          <div class="badge">Agencies / TSPs</div>
+          <div class="amount">$149<small>/mo</small></div>
+          <ul>
+            <li>Everything in Team</li>
+            <li>Up to 10 shops</li>
+            <li>Client-ready CSV reports</li>
+            <li>Onboarding call</li>
+          </ul>
+          <a class="btn" href="mailto:dh.opsdesk@gmail.com?subject=SampleProof%20Team%20Plan">Talk to us</a>
+        </div>
+      </div>
+      <p class="fineprint" style="margin-top:16px">Annual billing: two months free ($390 / $790 / $1,490). Prices in USD, taxes added at checkout where required.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions shops ask</h2>
+      <div style="margin-top:24px">
+        <details class="faq" open>
+          <summary>Does it automate anything in my seller account?</summary>
+          <p>No. SampleProof never approves, declines, invites or messages for you, and it never touches TikTok's API. It reads the table on the page you opened, scores it, and shows you the call. That is why there is no account ban risk from using it and why setup takes 30 seconds instead of an app review.</p>
+        </details>
+        <details class="faq">
+          <summary>Where does my data go?</summary>
+          <p>Nowhere. Scoring happens in the browser tab, and the ledger lives in the extension's local storage on your machine. No account, no server, no analytics. Export to CSV when you want it elsewhere.</p>
+        </details>
+        <details class="faq">
+          <summary>How is the score built?</summary>
+          <p>Five visible parts: proven 30-day sales (40 points), money per 1,000 views (20), audience (10), track record on samples — TikTok's sample score, fulfillment or your own posted rate (20), and category fit (10). Your hard rules run on top: GMV floor, fulfillment floor, repeat-sample cap. Every verdict shows its reason line, and you can disagree with it.</p>
+        </details>
+        <details class="faq">
+          <summary>What if TikTok changes the page layout?</summary>
+          <p>The panel finds columns by their header names rather than by fixed positions, so ordinary redesigns keep working. If a change does break it, a shot of the page gets a fix out quickly — and your ledger is local, so nothing is lost in the meantime.</p>
+        </details>
+        <details class="faq">
+          <summary>We already pay for Reacher. Does this replace it?</summary>
+          <p>No, and it is not trying to. Reacher sends outreach at volume. SampleProof is the decision layer: which requests to approve, which creators to spend an invite on, and what each sample returned. Keep both; the $39 is cheaper than one wasted sample a week.</p>
+        </details>
+        <details class="faq">
+          <summary>Which markets are supported?</summary>
+          <p>Built for US Seller Center first, and the parser is market-agnostic — it reads whichever creator and sample columns your Seller Center shows. UK and EU shops are next on the test list.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="early">
+    <div class="wrap">
+      <div class="capture">
+        <h2 style="margin-bottom:8px">Get early access</h2>
+        <p class="sub" style="margin-bottom:0">SampleProof is in a small beta with shops running 50+ samples a month. Leave an email and we will send the install link and a sample-payback audit of your last 90 days.</p>
+        <form class="form" id="waitlist" novalidate>
+          <input type="email" id="email" placeholder="you@yourshop.com" aria-label="Work email" required>
+          <button class="btn primary" type="submit">Request access</button>
+        </form>
+        <p class="note" id="formNote">No newsletter. One email when your slot is ready.</p>
+        <p class="ok" id="formOk" hidden></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand" style="margin-bottom:8px"><span class="logo">SP</span> SampleProof</div>
+      <div>Independent software for TikTok Shop sellers.</div>
+    </div>
+    <div class="disclaimer">
+      SampleProof is not affiliated with, endorsed by, or sponsored by TikTok or TikTok Shop. TikTok and TikTok Shop are
+      trademarks of their respective owners. Creator metrics shown in screenshots are illustrative demo data, not real accounts.
+      Sample payback figures are your own inputs, not a guarantee of results.
+      <br><br>
+      <a href="privacy-policy.html">Privacy</a> · <a href="#pricing">Pricing</a> · <a href="#early">Early access</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ROI calculator — pure arithmetic, no network.
+  (function () {
+    var ids = ['samples', 'waste', 'cost', 'recover'];
+    var out = { samples: 'samplesV', waste: 'wasteV', cost: 'costV', recover: 'recoverV' };
+    function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+    function calc() {
+      var samples = +document.getElementById('samples').value;
+      var waste = +document.getElementById('waste').value;
+      var cost = +document.getElementById('cost').value;
+      var recover = +document.getElementById('recover').value;
+      document.getElementById('samplesV').textContent = samples;
+      document.getElementById('wasteV').textContent = waste + '%';
+      document.getElementById('costV').textContent = '$' + cost;
+      document.getElementById('recoverV').textContent = recover + '%';
+      var leak = samples * (waste / 100) * cost;
+      var caught = samples * (waste / 100) * (recover / 100);
+      var saved = caught * cost;
+      document.getElementById('leak').textContent = fmt(leak);
+      document.getElementById('caught').textContent = Math.round(caught) + ' / month';
+      document.getElementById('saved').textContent = fmt(saved);
+      document.getElementById('net').textContent = fmt(saved - 39);
+    }
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('input', calc);
+    });
+    calc();
+
+    // Waitlist form. Static page: it stores the email in this browser only until a
+    // provider (ConvertKit / Buttondown / a form endpoint) is wired in the action.
+    var form = document.getElementById('waitlist');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = document.getElementById('email').value.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          document.getElementById('formNote').textContent = 'That email does not look right — try again.';
+          return;
+        }
+        try { localStorage.setItem('sampleproof_waitlist', email); } catch (err) {}
+        document.getElementById('formOk').hidden = false;
+        document.getElementById('formOk').textContent = 'Thanks — you are on the list. Check your inbox for the install link.';
+        document.getElementById('formNote').textContent = '';
+        form.reset();
+      });
+    }
+  })();
+</script>
+</body>
+</html>

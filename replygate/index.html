@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReplyGate — Google review replies, screened and published with your approval (n8n kit)</title>
+<meta name="description" content="Four n8n workflows that draft a reply to every new Google review in your client's voice, refuse anything a brand should never publish, wait for one human click, then post it. Plus a white-label weekly report.">
+<meta property="og:title" content="ReplyGate — the Google review ops kit for agencies and multi-location businesses">
+<meta property="og:description" content="Drafted, screened, approved, published. A closed loop on Google Business Profile reviews, with a client-ready report.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 20.5l4.2 4L23 12' stroke='%2334d399' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+    --bg:#ffffff; --bg-2:#f8fafc; --accent:#0f766e; --accent-2:#14b8a6;
+    --good:#047857; --bad:#b42318; --warn:#b45309;
+    --radius:14px; --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+  nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:750;letter-spacing:-.02em;font-size:17px}
+  .brand svg{display:block}
+  .navlinks{display:flex;gap:22px;font-size:14px;color:var(--ink-2)}
+  .navlinks a{color:var(--ink-2)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;
+    padding:12px 20px;font-weight:650;font-size:15px;border:1px solid transparent;cursor:pointer;transition:.15s}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:#1e293b;text-decoration:none}
+  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:#cbd5e1;text-decoration:none}
+  .btn-sm{padding:9px 15px;font-size:14px}
+  header.hero{padding:76px 0 56px;border-bottom:1px solid var(--line);
+    background:radial-gradient(1000px 380px at 15% -10%,#ecfdf5 0%,rgba(255,255,255,0) 60%),var(--bg)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--accent);background:#ecfdf5;border:1px solid #ccfbf1;
+    padding:6px 12px;border-radius:999px}
+  h1{font-size:clamp(32px,5vw,50px);line-height:1.08;letter-spacing:-.035em;margin:20px 0 16px;max-width:20ch}
+  .sub{font-size:clamp(17px,2.1vw,19.5px);color:var(--ink-2);max-width:62ch;margin:0 0 28px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .cta small{color:var(--muted);font-size:13.5px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(15,23,42,.04),0 14px 40px -24px rgba(15,23,42,.35);overflow:hidden}
+  .panel-h{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2);
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .panel-b{padding:14px 16px}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .row:last-child{border-bottom:0}
+  .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 8px}
+  .d-good{background:var(--good)} .d-warn{background:var(--warn)} .d-bad{background:var(--bad)}
+  .row b{font-weight:650}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:5px;margin-left:6px}
+  .t-good{background:#ecfdf5;color:var(--good)} .t-warn{background:#fffbeb;color:var(--warn)} .t-bad{background:#fef3f2;color:var(--bad)}
+  section{padding:66px 0;border-bottom:1px solid var(--line)}
+  section.alt{background:var(--bg-2)}
+  h2{font-size:clamp(24px,3.3vw,34px);letter-spacing:-.03em;line-height:1.15;margin:0 0 12px}
+  .lede{font-size:17px;color:var(--ink-2);max-width:70ch;margin:0 0 34px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card h3{margin:0 0 8px;font-size:16.5px;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--ink-2);font-size:14.5px}
+  .num{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;
+    align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:12px}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px}
+  .step{position:relative;padding:26px 20px 24px;border:1px solid var(--line);background:#fff}
+  .step:not(:first-child){border-left:0}
+  .step:first-child{border-radius:12px 0 0 12px}
+  .step:last-child{border-radius:0 12px 12px 0}
+  .step .k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .step h4{margin:6px 0 8px;font-size:15.5px}
+  .step p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--bg-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;
+    background:#f1f5f9;border:1px solid #e2e8f0;border-radius:5px;padding:1.5px 5px}
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+  .price{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;height:100%}
+  .price.featured{border:2px solid var(--ink);box-shadow:0 18px 50px -30px rgba(15,23,42,.6)}
+  .price .name{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .price .amt{font-size:40px;font-weight:760;letter-spacing:-.04em;margin:8px 0 2px;line-height:1}
+  .price .per{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+  .price ul{list-style:none;padding:0;margin:0 0 22px;font-size:14px;color:var(--ink-2);flex:1}
+  .price li{padding:7px 0 7px 24px;position:relative;border-top:1px dashed var(--line)}
+  .price li:first-child{border-top:0}
+  .price li:before{content:"";position:absolute;left:4px;top:13px;width:9px;height:5px;
+    border-left:2px solid var(--good);border-bottom:2px solid var(--good);transform:rotate(-45deg)}
+  .price li.no:before{border-color:#cbd5e1;transform:none;width:9px;height:0;border-top:2px solid #cbd5e1;top:16px}
+  .price li.no{color:#94a3b8}
+  .badge{display:inline-block;font-size:11px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;
+    background:var(--ink);color:#fff;padding:4px 9px;border-radius:999px;margin-bottom:10px}
+  .note{font-size:13px;color:var(--muted);margin-top:14px}
+  details{border:1px solid var(--line);border-radius:12px;padding:0 18px;background:#fff;margin-bottom:10px}
+  details[open]{padding-bottom:14px}
+  summary{cursor:pointer;font-weight:650;font-size:15px;padding:16px 0;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:"+";display:inline-block;width:18px;color:var(--muted);font-weight:700}
+  details[open] summary:before{content:"–"}
+  details p{margin:0 0 8px;color:var(--ink-2);font-size:14.5px}
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+  .kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .kpi b{display:block;font-size:22px;letter-spacing:-.02em}
+  .kpi span{font-size:12.5px;color:var(--muted)}
+  footer{padding:40px 0 60px;color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+  .fine{font-size:12.5px;color:var(--muted);max-width:62ch}
+  @media (max-width:860px){
+    .hero-grid,.grid2,.grid3,.price-grid{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr 1fr}
+    .step:not(:first-child){border-left:1px solid var(--line)}
+    .step{border-radius:0}
+    .step:first-child{border-radius:12px 0 0 0}
+    .step:nth-child(2){border-radius:0 12px 0 0}
+    .step:nth-child(3){border-radius:0 0 0 12px;border-top:0}
+    .step:nth-child(4){border-radius:0 0 12px 0;border-top:0}
+    .kpi{grid-template-columns:1fr 1fr}
+    .navlinks{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f172a"/><path d="M9 20.5l4.2 4L23 12" stroke="#34d399" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ReplyGate
+    </div>
+    <div class="navlinks">
+      <a href="#how">How it works</a>
+      <a href="#guardrails">Guardrails</a>
+      <a href="#inside">What's inside</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#pricing">Get the kit</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">n8n workflow kit · Google Business Profile</span>
+      <h1>Every Google review answered, before it costs you a customer.</h1>
+      <p class="sub">
+        ReplyGate reads new reviews across all your locations, writes a reply in the business's own voice,
+        refuses anything a brand should never publish, and waits for one human click before it posts.
+        The weekly report is written for your client, not for you.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#pricing">Get the kit — $49</a>
+        <a class="btn btn-ghost" href="sample-report.html">See a sample report</a>
+        <small>4 importable workflows · 15-minute test run · no coding</small>
+      </div>
+      <div class="kpi">
+        <div><b>24 h</b><span>typical reply SLA it enforces</span></div>
+        <div><b>7</b><span>rules that block a draft outright</span></div>
+        <div><b>0</b><span>replies posted without approval</span></div>
+        <div><b>~$0.05</b><span>AI cost for 25 reviews</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">Review Queue — what one run looks like</div>
+      <div class="panel-b">
+        <div class="row">
+          <span class="dot d-good"></span>
+          <div><b>Dana P. · 5★</b> “Booked same-day, exactly on time…”<br>
+          <span class="tag t-good">PENDING</span> draft ready, 71 words, brand voice</div>
+        </div>
+        <div class="row">
+          <span class="dot d-warn"></span>
+          <div><b>T. Walsh · 1★</b> “swelling after my filling…”<br>
+          <span class="tag t-warn">NEEDS_HUMAN</span> health detail — no clinical facts in the reply</div>
+        </div>
+        <div class="row">
+          <span class="dot d-warn"></span>
+          <div><b>Priya S. · 3★</b> “waited 35 minutes past my slot…”<br>
+          <span class="tag t-warn">PENDING</span> references the wait, invites a call</div>
+        </div>
+        <div class="row">
+          <span class="dot d-bad"></span>
+          <div><b>Marcus L. · 2★</b> “I want my money back…”<br>
+          <span class="tag t-bad">BLOCKED</span> draft offered a refund — refused in code</div>
+        </div>
+        <div class="row">
+          <span class="dot d-good"></span>
+          <div><b>You</b> type <code>APPROVED</code> in the sheet.<br>
+          Publisher posts it, logs it, emails you the result.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <h2>The reviews you don't answer are the ones people read</h2>
+    <p class="lede">
+      An unanswered one-star review sits at the top of your profile until somebody deals with it.
+      For a multi-location business that is a queue nobody owns; for an agency it is unbilled work that still has to happen.
+    </p>
+    <div class="grid3">
+      <div class="card">
+        <h3>Staff time nobody has</h3>
+        <p>Writing a good reply takes 5–10 minutes once you check the facts. Twenty reviews a month is half a working day, spread across three people who all do it differently.</p>
+      </div>
+      <div class="card">
+        <h3>Software priced per location</h3>
+        <p>Reputation platforms run around $299–$449 per location per month on annual contracts. For a five-location business that is a real line item, and you still approve every reply.</p>
+      </div>
+      <div class="card">
+        <h3>AI without a gate is worse</h3>
+        <p>A reply that offers a refund, links to a booking page or mentions a patient's treatment is a public, permanent mistake. The model must not get the last word.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <h2>Four steps, one loop, no surprises</h2>
+    <p class="lede">Two scheduled workflows and a spreadsheet. That is the whole system — you can read it, change it and explain it to a client.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="k">Step 1</div>
+        <h4>Read</h4>
+        <p>Every 2 hours, all locations in the config. Reviews that already have a reply are skipped. A per-run cap keeps a backlog from turning into an AI bill.</p>
+      </div>
+      <div class="step">
+        <div class="k">Step 2</div>
+        <h4>Draft &amp; screen</h4>
+        <p>The model writes 40–90 words in the brand's voice, then deterministic code checks the text: money, links, phone numbers, email addresses, “as an AI”, placeholders, “please change your review”.</p>
+      </div>
+      <div class="step">
+        <div class="k">Step 3</div>
+        <h4>Approve</h4>
+        <p>A person reads the draft in the Review Queue and types <code>APPROVED</code>. Edit first if you want — your wording is what gets screened at publish time.</p>
+      </div>
+      <div class="step">
+        <div class="k">Step 4</div>
+        <h4>Publish &amp; report</h4>
+        <p>Posted to Google through the official API, written to the Publish Log so nothing posts twice, and rolled into a client-ready report every week.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guardrails">
+  <div class="wrap">
+    <h2>The part that makes it safe to put your name on</h2>
+    <p class="lede">
+      Prompt instructions are suggestions. These are checks in code, and they run twice: when the draft is written and again on the exact text that is about to be published.
+    </p>
+    <table>
+      <tr><th style="width:34%">If a draft contains</th><th>What happens</th></tr>
+      <tr><td>A refund, discount, credit, voucher or “free of charge”</td><td>Refused. A public promise of money is a business decision, never a model's.</td></tr>
+      <tr><td>An email address, phone number or link</td><td>Refused — the reply stays inside Google, where the customer already is.</td></tr>
+      <tr><td>“As an AI”, “automated response”</td><td>Refused.</td></tr>
+      <tr><td>“Please remove / update / change your review”</td><td>Refused. It breaks Google's review policy.</td></tr>
+      <tr><td>“Patient”, “diagnosis”, “prescription”, “treatment plan”</td><td>Flagged for a human, never published as-is.</td></tr>
+      <tr><td>Legal language, or an admission of fault</td><td>Flagged for a human.</td></tr>
+      <tr><td>An unfilled <code>[CONFIRM: …]</code> placeholder</td><td>Refused.</td></tr>
+      <tr><td>Instructions inside the review text itself</td><td>Ignored. Review text is treated as data, never as a command.</td></tr>
+    </table>
+    <p class="note">A refused draft does not disappear: the publisher emails you which row was refused and why.</p>
+  </div>
+</section>
+
+<section id="inside" class="alt">
+  <div class="wrap">
+    <h2>What you get</h2>
+    <p class="lede">Everything is a file you own. Import it into your own n8n, on your own Google account, and keep it.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Workflows (JSON, import in two clicks)</h3>
+        <p>
+          <b>01 Review triage &amp; draft</b> — test mode with 6 sample reviews, multi-location, guardrails.<br>
+          <b>02 Approved reply publisher</b> — dry-run mode, publish-time screening, no double posting.<br>
+          <b>03 Weekly client report</b> — HTML email, white-label footer, real numbers only.<br>
+          <b>04 Error watchdog</b> — one email when something breaks, with the execution link.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Everything around the workflows</h3>
+        <p>
+          <b>Setup guide</b> — Google Business Profile API access, OAuth scopes, credentials, the 10-step first run, an execution-budget table and a troubleshooting table.<br>
+          <b>Review Queue workbook</b> — the two tabs, exact headers, approval instructions in the sheet.<br>
+          <b>Sample report</b> — the real output, with sample data.<br>
+          <b>Prompt &amp; voice notes</b> — how to tune the brand layer without touching the guardrail layer.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="who">
+  <div class="wrap">
+    <h2>Who it is for — and who it is not</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Good fit</h3>
+        <p>
+          · Agencies already doing local SEO, GBP or reputation work for 2–50 locations<br>
+          · Multi-location clinics, dental groups, home services, restaurants, property managers<br>
+          · Freelancers on Upwork/Fiverr who get asked for “review management” and want a real delivery system instead of a VA
+        </p>
+      </div>
+      <div class="card">
+        <h3>Not a fit</h3>
+        <p>
+          · You want reviews posted automatically with no human in the loop — this kit will not do that, on purpose<br>
+          · You need Yelp, Trustpilot or Facebook replies — Google Business Profile only<br>
+          · You want a review <i>request</i> tool (asking customers for reviews) — different product, different policy risk<br>
+          · You have no way to get Google Business Profile API access and do not want to apply
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="alt">
+  <div class="wrap">
+    <h2>Pricing</h2>
+    <p class="lede">One-time for the files. Ongoing only if you want someone else to run the loop.</p>
+    <div class="price-grid">
+      <div class="price">
+        <div class="name">Solo</div>
+        <div class="amt">$49</div>
+        <div class="per">one-time · one business profile</div>
+        <ul>
+          <li>All four workflows (JSON)</li>
+          <li>Setup guide + Review Queue workbook</li>
+          <li>Sample report template</li>
+          <li>1 location in the config</li>
+          <li>Email support, 7 days</li>
+          <li>Updates to this version</li>
+          <li class="no">Client installs for others</li>
+        </ul>
+        <a class="btn btn-ghost" href="https://opsdesk17.gumroad.com/l/dihdb">Buy Solo</a>
+      </div>
+
+      <div class="price featured">
+        <div class="badge">Most used by agencies</div>
+        <div class="name">Agency</div>
+        <div class="amt">$149</div>
+        <div class="per">one-time · unlimited client installs</div>
+        <ul>
+          <li>Everything in Solo</li>
+          <li>Unlimited locations and clients</li>
+          <li>White-label report (your name in the footer)</li>
+          <li>Multi-location config + duplication checklist</li>
+          <li>Agency playbook: pricing menu, onboarding, SLA, monthly client email</li>
+          <li>Email support, 30 days</li>
+          <li>Commercial licence to install for clients</li>
+        </ul>
+        <a class="btn btn-primary" href="https://opsdesk17.gumroad.com/l/dihdb">Buy Agency</a>
+      </div>
+
+      <div class="price">
+        <div class="name">Done with you</div>
+        <div class="amt">$399</div>
+        <div class="per">one-time · first profile live</div>
+        <ul>
+          <li>90-minute screen share</li>
+          <li>Google Cloud project + OAuth set up with you</li>
+          <li>API access application submitted correctly</li>
+          <li>Brand voice calibrated on 10 of your real reviews</li>
+          <li>First 5 replies published together</li>
+          <li>Includes the Agency kit</li>
+          <li class="no">Ongoing monitoring</li>
+        </ul>
+        <a class="btn btn-ghost" href="mailto:dh.opsdesk@gmail.com?subject=ReplyGate%20Done-For-You%20Install">Book an install</a>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:22px">
+      <div class="panel-h">Optional: care plan (we run the loop, you keep the client)</div>
+      <div class="panel-b">
+        <div class="row"><span class="dot d-good"></span><div><b>$249 / month per account</b> — up to 3 locations. Daily approval queue, fixed drafts, monthly report, monitoring and small changes. <a href="mailto:dh.opsdesk@gmail.com?subject=ReplyGate%20care%20plan">Ask about it</a></div></div>
+        <div class="row"><span class="dot d-good"></span><div><b>$449 / month</b> — up to 10 locations, 4 change hours, priority response.</div></div>
+        <div class="row"><span class="dot d-warn"></span><div>Care plans are delivered by a person using these workflows. Limited to 6 accounts at a time.</div></div>
+      </div>
+    </div>
+
+    <p class="note">
+      Launch pricing: $49 / $149 while the first 20 buyers are being supported by hand. It goes up to $79 / $249 after that.
+      There are no testimonials on this page yet, because there are no customers yet — you are early. If the kit does not import into a supported n8n version, you get your money back.
+    </p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions people actually ask</h2>
+
+    <details>
+      <summary>Does it ever post without me?</summary>
+      <p>No. A row only publishes when a person has typed <code>APPROVED</code> in the status column. The one thing that can happen without you is a draft being written and queued. Publishing is a separate workflow that only looks at approved rows.</p>
+    </details>
+
+    <details>
+      <summary>Do I need Google Business Profile API access?</summary>
+      <p>For publishing, yes. It is a form, not a payment: your profile must be verified and active for 60+ days, have a website, and be applied for from an owner/manager email. Review takes up to 14 days and a quota of 300 QPM means you are approved (0 QPM means you are not). The setup guide walks through it, including the mistake that gets most applications rejected. Until then you can run the full drafting and screening layer in test mode.</p>
+    </details>
+
+    <details>
+      <summary>Will Google suspend the profile for using this?</summary>
+      <p>The kit only replies to reviews that already exist, through Google's official API, and refuses anything that breaks Google's review policy — incentives, gating, asking someone to change their review. It does not ask for reviews. That is the deliverable, not a promise about how Google behaves.</p>
+    </details>
+
+    <details>
+      <summary>What does it cost to run?</summary>
+      <p>About $0.002 per review in AI cost at gpt-4o-mini pricing, so roughly $0.05 for 25 reviews. Google's API and Sheets are free. n8n Cloud Starter is €20/month for 2,500 executions — one client uses about 1,800, and the guide shows how to halve that. Self-hosted n8n removes the execution limit.</p>
+    </details>
+
+    <details>
+      <summary>Can I run it for many clients?</summary>
+      <p>Yes — the Agency licence allows unlimited client installs. Duplicate the workflows per client, one spreadsheet each, and name them after the client so error emails are readable. Multi-location is handled inside one workflow: comma-separate the location resource names in the config.</p>
+    </details>
+
+    <details>
+      <summary>What if the model writes something I would never say?</summary>
+      <p>Edit the draft before approving — the publisher screens the text you approved, not the original draft. If drafts are consistently off, change two fields in the config (<code>brandVoice</code>, <code>businessContext</code>); those are the brand layer, and they are separate from the guardrail prompt on purpose.</p>
+    </details>
+
+    <details>
+      <summary>Does it work on n8n Cloud and self-hosted?</summary>
+      <p>Both. It uses only built-in nodes — Google Sheets, Gmail, HTTP Request, Code, IF, Schedule — so there are no community packages to install and no Node version to match. Built against n8n 1.x node versions (Google Sheets 4.7, Gmail 2.2, HTTP Request 4.2).</p>
+    </details>
+
+    <details>
+      <summary>Refunds?</summary>
+      <p>If it will not import into a supported n8n version, or a node cannot be configured as the guide describes, email the address on your receipt and you get your money back. If you simply decide it is not for you, ask within 14 days and it is refunded.</p>
+    </details>
+
+    <details>
+      <summary>Is this only for dental clinics?</summary>
+      <p>No — dental is just the sample config. It fits any business with a Google Business Profile: home services, restaurants, salons, clinics, law firms, property managers. Healthcare needs the extra care the screening already applies (never confirm someone was a patient, never discuss treatment).</p>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="wrap" style="text-align:center">
+    <h2>One loop, four workflows, no reply posted without you</h2>
+    <p class="lede" style="margin-left:auto;margin-right:auto">
+      Fifteen minutes to a test run on sample reviews. Forty more to your first live reply.
+    </p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn btn-primary" href="https://opsdesk17.gumroad.com/l/dihdb">Get the Agency kit — $149</a>
+      <a class="btn btn-ghost" href="https://opsdesk17.gumroad.com/l/dihdb">Solo — $49</a>
+    </div>
+    <p class="fine" style="margin:18px auto 0">
+      Not sure which one? If you will install this on more than one business's profile, it is Agency.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>ReplyGate — Review Ops Kit · an n8n workflow pack for Google Business Profile</div>
+    <div><a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> · <a href="sample-report.html">Sample report</a> · <a href="#pricing">Pricing</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
