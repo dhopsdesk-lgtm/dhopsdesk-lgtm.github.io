@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrossUp — US withholding check, W-8BEN packet &amp; payout optimizer for non-US freelancers</title>
+<meta name="description" content="Check whether US withholding applies to your invoice, print the packet your client's AP team needs (invoice + W-8BEN fill sheet + cover letter + gross-up clause), and compare Wise / Payoneer / PayPal / wire. One offline HTML file, sources dated 16 Dec 2026. $29.">
+<meta property="og:title" content="GrossUp — Your client's AP team is about to keep 30%. Send one packet instead.">
+<meta property="og:description" content="Non-US freelancers: 0% withholding for work done abroad (IRS Pub. 515), the W-8BEN + invoice + cover letter packet, and the payout route that keeps the most. $29, one file, offline.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="cover.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M9 23L23 9M13 9h10v10' stroke='%232fd6a5' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b1120; --bg-2:#0f172a; --card:#111827; --line:#1f2937; --line-2:#273449;
+    --ink:#e2e8f0; --muted:#94a3b8; --dim:#64748b;
+    --acc:#2fd6a5; --acc-2:#5ef0c4; --acc-ink:#04231c; --soft:#9ef4db;
+    --good:#34d399; --bad:#f87171; --amber:#f5c97a;
+    --max:1040px; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--acc-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+  nav{position:sticky;top:0;z-index:20;background:rgba(11,17,32,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;font-size:18px;color:#fff}
+  .brand svg{display:block}
+  .navlinks{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+  .navlinks a{color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;
+    padding:13px 22px;font-weight:650;font-size:15px;border:1px solid transparent;cursor:pointer;transition:.15s;text-decoration:none}
+  .btn:hover{text-decoration:none}
+  .btn-primary{background:var(--acc);color:var(--acc-ink)}
+  .btn-primary:hover{background:var(--acc-2)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+  .btn-ghost:hover{border-color:#3b4a63}
+  .btn-sm{padding:9px 15px;font-size:14px}
+  header.hero{padding:72px 0 56px;border-bottom:1px solid var(--line);
+    background:radial-gradient(900px 380px at 8% -12%,rgba(47,214,165,.14) 0%,rgba(11,17,32,0) 62%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--acc);background:rgba(47,214,165,.08);border:1px solid rgba(47,214,165,.28);
+    padding:6px 12px;border-radius:999px}
+  h1{font-size:clamp(32px,5vw,50px);line-height:1.06;letter-spacing:-.035em;margin:20px 0 18px;max-width:20ch;color:#fff}
+  h1 em{font-style:normal;color:var(--acc)}
+  .sub{font-size:clamp(17px,2.1vw,19.5px);color:#cbd5e1;max-width:60ch;margin:0 0 28px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .cta small{color:var(--dim);font-size:13.5px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 18px 44px -28px rgba(0,0,0,.9)}
+  .panel-h{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2);
+    font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .panel-b{padding:16px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted)}
+  .row .v{font-variant-numeric:tabular-nums;font-weight:600}
+  .total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px;border-top:1px solid var(--line-2);margin-top:4px}
+  .total b{font-size:29px;letter-spacing:-.02em;color:#fff}
+  .verdict{background:rgba(47,214,165,.07);border:1px solid rgba(47,214,165,.3);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .verdict .big{font-size:30px;font-weight:750;color:var(--acc);letter-spacing:-.02em;line-height:1.1}
+  .verdict.warn{background:rgba(245,201,122,.07);border-color:rgba(245,201,122,.32)}
+  .verdict.warn .big{color:var(--amber)}
+  .verdict.bad{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.32)}
+  .verdict.bad .big{color:var(--bad)}
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(47,214,165,.05)}
+  .strip .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;padding:18px 22px}
+  .strip b{color:var(--acc)}
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.03em;margin:0 0 10px;color:#fff}
+  .lede{color:var(--muted);max-width:66ch;margin:0 0 32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:17px;color:#fff}
+  .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .card .n{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.08em;margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:650}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  tr.best td{background:rgba(47,214,165,.06)}
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--card)}
+  .calc-in{padding:24px}
+  .calc-out{padding:24px;background:var(--bg-2);border-left:1px solid var(--line)}
+  .field{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin-bottom:11px}
+  .field label{font-size:14px;color:var(--muted)}
+  .field input,.field select{width:100%;background:#0b1120;border:1px solid var(--line-2);color:var(--ink);
+    border-radius:9px;padding:8px 10px;font:inherit;font-variant-numeric:tabular-nums}
+  .field input:focus,.field select:focus{outline:2px solid rgba(47,214,165,.45);border-color:var(--acc)}
+  .field.two{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .hint{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+  .outlined{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;background:var(--card)}
+  .outlined .lab{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:650}
+  .price{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+  .box ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px;line-height:1.7}
+  .box li::marker{color:var(--acc)}
+  .pricetag{display:flex;align-items:flex-end;gap:10px;margin:6px 0 4px}
+  .pricetag b{font-size:44px;letter-spacing:-.03em;color:#fff;line-height:1}
+  .pricetag span{color:var(--dim);font-size:14px;padding-bottom:6px}
+  details{border-bottom:1px solid var(--line);padding:15px 0}
+  summary{cursor:pointer;font-weight:600;color:#e2e8f0;font-size:15.5px}
+  summary::marker{color:var(--acc)}
+  details p{color:var(--muted);font-size:14.5px;margin:10px 0 0}
+  .note{background:rgba(47,214,165,.07);border:1px solid rgba(47,214,165,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--soft);line-height:1.55}
+  footer{padding:36px 0 56px;color:var(--dim);font-size:13px}
+  footer a{color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+  @media(max-width:820px){
+    .hero-grid,.calc,.price{grid-template-columns:1fr}
+    .calc-out{border-left:0;border-top:1px solid var(--line)}
+    .navlinks{display:none}
+    header.hero{padding:48px 0 40px}
+    .field{grid-template-columns:1fr 130px}
+    .field.two{grid-template-columns:1fr 1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="./">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#111827" stroke="#273449"/><path d="M9 23L23 9M13 9h10v10" stroke="#2fd6a5" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    GrossUp
+  </a>
+  <div class="navlinks">
+    <a href="#calculator">Try the maths</a>
+    <a href="#inside">What's inside</a>
+    <a href="#price">Price</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="btn btn-primary btn-sm" href="https://opsdesk17.gumroad.com/l/grossup">Get it — $29</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">Version 1.0.0 · sources dated 16 Dec 2026</span>
+      <h1>Your client's AP team is about to keep <em>30%</em>. Send one packet instead.</h1>
+      <p class="sub">You probably don't owe the 30%. Personal service income is sourced where the work is performed — not where your client's office is (IRS Pub. 515). GrossUp checks whether withholding applies, gives you the right rate and form for your country, compares payout routes, and prints the packet your client's accounts-payable team can process today: invoice, W-8BEN fill sheet, AP cover letter and gross-up clause. One HTML file. Offline. No account.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://opsdesk17.gumroad.com/l/grossup">Get GrossUp — $29</a>
+        <a class="btn btn-ghost" href="#calculator">Check one invoice below</a>
+      </div>
+      <p class="hint" style="margin-top:14px">One-time payment · 81 treaty rows · 5 editable templates · informational only, not tax advice.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-h">Client packet · India · services performed outside the US</div>
+      <div class="panel-b">
+        <div class="verdict">
+          <div style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650;margin-bottom:4px">US withholding on this invoice</div>
+          <div class="big">0%</div>
+          <div style="font-size:13.5px;color:#cbd5e1;margin-top:6px">Not US-source income: the work was done outside the US (IRS Pub. 515). <b>Form W-8BEN</b> documents foreign status — Part II stays blank.</div>
+        </div>
+        <div class="row"><span class="k">Form W-8BEN signed 2026</span><span class="v">valid to 31 Dec 2029</span></div>
+        <div class="row"><span class="k">Same $5,000 invoice → INR</span><span class="v">$21.56 Wise</span></div>
+        <div class="row"><span class="k">Bank wire</span><span class="v">$125.00</span></div>
+        <div class="row"><span class="k">Payoneer</span><span class="v">$150.00</span></div>
+        <div class="row"><span class="k">PayPal</span><span class="v" style="color:var(--bad)">$439.99</span></div>
+        <div class="total"><span class="k">Difference on one invoice</span><b style="color:var(--acc)">$418.43</b></div>
+        <div class="hint">Withholding at 0% and the route still matters: the gap between the best and worst rail on a $5,000 invoice is bigger than the price of this tool, on every invoice.</div>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<div class="strip"><div class="wrap">
+  <div><b>W-8BEN signed in 2026</b> — valid through 31 December 2029. When it lapses, platforms stop withdrawals and clients restart withholding. The register in tab 5 flags it before the payment run.</div>
+  <div style="color:var(--muted);font-size:14px">IRS Instructions for Form W-8BEN (10/2021)</div>
+</div></div>
+
+<section id="calculator"><div class="wrap">
+  <h2>Check one invoice right here</h2>
+  <p class="lede">The same sourcing rule and 2026 fee defaults the app uses, cut down to one invoice. Country list is a subset of the app's 81 treaty rows; everything else is editable inside the app.</p>
+  <div class="calc">
+    <div class="calc-in">
+      <div class="field"><label for="country">Your country of residence</label>
+        <select id="country">
+          <option value="India">India</option>
+          <option value="Pakistan">Pakistan</option>
+          <option value="Philippines">Philippines</option>
+          <option value="Korea, South">Korea, South</option>
+          <option value="Indonesia">Indonesia</option>
+          <option value="Thailand">Thailand</option>
+          <option value="China">China</option>
+          <option value="Mexico">Mexico</option>
+          <option value="Ukraine">Ukraine</option>
+          <option value="Poland">Poland</option>
+          <option value="Romania">Romania</option>
+          <option value="Turkey">Turkey</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Germany">Germany</option>
+          <option value="France">France</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="Canada">Canada</option>
+          <option value="Australia">Australia</option>
+          <option value="Japan">Japan</option>
+          <option value="Hungary">Hungary</option>
+          <option value="Russia">Russia</option>
+          <option value="Belarus (suspended)">Belarus (suspended)</option>
+          <option value="Brazil">Brazil</option>
+          <option value="Nigeria">Nigeria</option>
+          <option value="Vietnam">Vietnam</option>
+          <option value="Argentina">Argentina</option>
+          <option value="Singapore">Singapore</option>
+          <option value="United Arab Emirates">United Arab Emirates</option>
+          <option value="Other / not listed">Other / not listed</option>
+        </select></div>
+      <div class="field"><label for="income">What is the invoice for?</label>
+        <select id="income">
+          <option value="services">Services</option>
+          <option value="royalties">Royalties (software, books, music, stock)</option>
+        </select></div>
+      <div class="field"><label for="where">Where was the work performed?</label>
+        <select id="where">
+          <option value="outside">Entirely outside the US</option>
+          <option value="inside">Entirely inside the US</option>
+          <option value="mixed">Mixed — some US days</option>
+        </select></div>
+      <div class="field two"><label for="usDays" style="grid-column:1/2">US days / total days</label><input id="usDays" type="number" min="0" step="1" value="3"><input id="totalDays" type="number" min="0" step="1" value="20"></div>
+      <div class="field"><label for="annual">Annual billing (USD)</label><input id="annual" type="number" min="0" step="1000" value="48000"></div>
+      <div class="field"><label for="amount">One invoice amount (USD)</label><input id="amount" type="number" min="0" step="100" value="5000"></div>
+      <div class="field"><label for="dest">Destination currency</label>
+        <select id="dest">
+          <option value="INR">INR — India</option>
+          <option value="PHP">PHP — Philippines</option>
+          <option value="PKR">PKR — Pakistan</option>
+          <option value="NGN">NGN — Nigeria</option>
+          <option value="BDT">BDT — Bangladesh</option>
+          <option value="UAH">UAH — Ukraine</option>
+          <option value="EUR">EUR — Eurozone</option>
+          <option value="GBP">GBP — United Kingdom</option>
+          <option value="BRL">BRL — Brazil</option>
+          <option value="MXN">MXN — Mexico</option>
+        </select></div>
+      <p class="hint">Services are sourced where they are performed. Royalties are US-source FDAP: the treaty rate applies only if it is claimed on W-8BEN Part II (line 9 country, line 10 article, rate and royalty type). A treaty claim needs your tax ID on line 6a.</p>
+    </div>
+    <div class="calc-out">
+      <div id="verdict"></div>
+      <div id="routes"></div>
+      <p class="hint">Informational only — not tax, legal or accounting advice. Your client's AP team makes its own withholding decision. Fee schedules are 2026 published defaults as read on 16 Dec 2026; confirm your own bank's numbers.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="inside"><div class="wrap">
+  <h2>What is inside the file</h2>
+  <p class="lede">Five screens plus five templates, one HTML file. Everything you type stays in your browser (localStorage) — no server, no signup, no API key.</p>
+  <div class="grid">
+    <div class="card"><div class="n">01</div><h3>Will they withhold?</h3><p>Per-invoice verdict — 0%, treaty rate or statutory 30% — with Form W-8BEN, W-8BEN-E or Form 8233 named, the US-source share, and the amount at stake for the year. Services sourced where performed; royalties priced by treaty.</p></div>
+    <div class="card"><div class="n">02</div><h3>Treaty rates — 81 countries</h3><p>Industrial equipment, know-how, patents, film &amp; TV and copyright royalty rates from IRS Tax Treaty Table 1 (Rev. May 2023), with the article and flags for terminated (Hungary), suspended (Russia, Belarus) or missing rows (default 30%).</p></div>
+    <div class="card"><div class="n">03</div><h3>Payout math</h3><p>Wise, Payoneer, PayPal, SWIFT wire and a managed platform side by side: cost, what lands, the gap on one invoice and over a year. Every fee is editable and carries its source and date.</p></div>
+    <div class="card"><div class="n">04</div><h3>Client packet</h3><p>The product: an AP cover letter, an invoice with the place-of-performance tax statement (and EU B2B reverse-charge wording), a W-8BEN fill sheet for lines 1–10, and two contract clauses. Prints to PDF as four A4 pages.</p></div>
+    <div class="card"><div class="n">05</div><h3>Renew &amp; reconcile</h3><p>A register of clients and form expiry years (signed 2026 → valid through 31 Dec 2029) with renewal warnings, and an invoiced vs received check that flags a ~30% gap and tells you to ask for the Form 1042-S.</p></div>
+    <div class="card"><div class="n">06</div><h3>Templates &amp; reference pack</h3><p>Editable W-8BEN fill sheet, AP cover letter, contract clauses (place of performance, strict no-withholding, gross-up, fallback), client intake checklist, renewal / 1042-S register CSV — and the full dated source pack.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Numbers from the shipped build</h2>
+  <p class="lede">Recomputed from the engine while packaging, 16 Dec 2026. Every one of these is checked by the build's test harness (116 app checks).</p>
+  <table>
+    <thead><tr><th>Case</th><th style="text-align:right">Withholding</th><th style="text-align:right">What it means</th></tr></thead>
+    <tbody>
+      <tr><td>India, services performed outside the US, $48,000/yr</td><td class="num">0%</td><td class="num">Form W-8BEN · $0 at stake</td></tr>
+      <tr><td>Same, performed inside the US</td><td class="num">30%</td><td class="num">Form 8233 · $14,400/yr ($1,200/mo)</td></tr>
+      <tr><td>Same, 3 US days out of 20 billable days</td><td class="num">4.5%</td><td class="num">15% US-source share · $2,160/yr</td></tr>
+      <tr><td>Pakistan, copyright royalties</td><td class="num">0%</td><td class="num">Article VIII(1)</td></tr>
+      <tr><td>India, copyright royalties, $48,000/yr</td><td class="num">15%</td><td class="num">Article 12(2)-(4) · $7,200/yr</td></tr>
+      <tr><td>Korea, copyright royalties, $48,000/yr</td><td class="num">10%</td><td class="num">Article 14(1) · $4,800/yr</td></tr>
+      <tr><td>Hungary / Brazil, copyright royalties</td><td class="num">30%</td><td class="num">treaty terminated / no treaty row</td></tr>
+      <tr><td>$5,000 invoice → India → INR</td><td class="num">0%</td><td class="num">Wise $21.56 vs PayPal $439.99 · gap $418.43</td></tr>
+      <tr><td>$2,500 invoice → Philippines → PHP</td><td class="num">0%</td><td class="num">Wise $12.81 vs PayPal $220.23 · gap $207.42</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="price"><div class="wrap">
+  <h2>One file, one price</h2>
+  <p class="lede">No subscription, no per-client metering, no seat count. The source pack is dated, and corrections go to buyers free.</p>
+  <div class="price">
+    <div class="box">
+      <div class="pricetag"><b>$29</b><span>one-time · v1.0.0</span></div>
+      <p style="color:var(--muted);font-size:14.5px;margin:4px 0 0">The whole kit, as a single download.</p>
+      <ul>
+        <li><b>app.html</b> — the tool, self-contained, works offline from a USB stick</li>
+        <li><b>5 editable templates</b> — W-8BEN fill sheet, AP cover letter, contract clauses, intake checklist, renewal &amp; 1042-S register</li>
+        <li><b>Reference pack 16 Dec 2026</b> — every rate, fee default, source and date, including the full 81-country treaty table</li>
+        <li><b>Licence</b> — one operator, unlimited own clients, output you can send to anyone</li>
+      </ul>
+    </div>
+    <div class="box" style="display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <a class="btn btn-primary" href="https://opsdesk17.gumroad.com/l/grossup" style="width:100%">Buy on Gumroad — $29</a>
+      <p class="hint" style="margin:0">Checkout runs on Gumroad. Card details never touch this page. The download link arrives immediately after payment.</p>
+      <p class="note" style="margin:0">Informational only — not tax, legal or accounting advice. It does not file returns, move money or reproduce IRS forms. For US work days, entities, dual residence or a disputed 1042-S, use a qualified adviser.</p>
+      <p class="hint" style="margin:0">Questions before buying: <a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Questions people actually ask</h2>
+  <div style="margin-top:18px">
+    <details open><summary>My client asked for a W-9 and says they must withhold 30%. Are they right?</summary><p>If you are not a US person, a W-9 is the wrong form — you cannot certify as a US person. Give them a W-8BEN (or W-8BEN-E if you invoice through a company) and an invoice that states where the work was performed. Personal service income is sourced where the services are performed (IRS Pub. 515); work done outside the US is not US-source income, so there is nothing to withhold. If any work was physically in the US, that part is different — Form 8233 territory.</p></details>
+    <details><summary>So do I ever pay US tax?</summary><p>Yes, in specific cases: work physically performed in the US, royalties from US platforms (books, apps, music, stock), and payments made before the place of performance is known. Royalties are US-source income and the treaty rate applies only if it is claimed — line 9 (country) and line 10 (article, rate, royalty type) on the W-8BEN.</p></details>
+    <details><summary>Which treaty article goes on line 10?</summary><p>The article covering the actual royalty type — patents, know-how, film and copyright can carry different rates. The app shows the rate and article for your country and tells you exactly what to type. A treaty claim needs a US or foreign tax identifier on line 6a; a blank there usually loses the rate.</p></details>
+    <details><summary>I have a US LLC. Do I send a W-8BEN or W-8BEN-E?</summary><p>If you solely own it, the IRS instructions say the owner — not the LLC — provides the form: the LLC is disregarded. Filing a W-8BEN-E as if you were a company is the classic mistake. A multi-owner entity or foreign company uses W-8BEN-E.</p></details>
+    <details><summary>Tax was already withheld. Can I get it back?</summary><p>First ask the payer in writing what rate they applied and request a correction against your valid form; ask for Form 1042-S (due 15 March). Recovering it from the IRS means filing a 1040-NR, which is slow. GrossUp's register shows the implied withholding rate and lays out the paper trail; it is not a tax-return service.</p></details>
+    <details><summary>Is this tax advice? Does it file anything?</summary><p>No. It is an information and document-preparation tool built from public IRS guidance, with the source and the date next to every number. It does not file returns, claim refunds, apply for an ITIN or move money, and it does not reproduce or alter IRS forms — the fill sheet tells you what to type into the official PDF from irs.gov, which you sign and give to your payer. For anything unusual, talk to a qualified adviser.</p></details>
+    <details><summary>Is my client data uploaded anywhere?</summary><p>No. Everything is stored in your browser's localStorage on your own machine. Back it up with <i>Export data</i> and keep the JSON file; clearing browser data deletes the register.</p></details>
+  </div>
+  <p class="hint" style="margin-top:18px">Still deciding? <a href="https://opsdesk17.gumroad.com/l/grossup">Get GrossUp on Gumroad — $29</a> · or email <a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> with your country and income type.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <div>GrossUp v1.0.0 · sources dated 2026-12-16 · © 2026 Dongho Lee</div>
+  <div><a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> · <a href="../">SellerOps Lab</a></div>
+  <div style="flex-basis:100%;color:#475569">GrossUp is an information and document-preparation tool. It is not tax, legal or accounting advice, is not affiliated with the IRS or any payment provider, and does not reproduce or alter IRS forms.</div>
+</div></footer>
+
+<script id="calc">
+/* Landing micro-calculator: one invoice, same sourcing rule and fee formulas as app.html.
+   Country rows are copied from the app's COUNTRIES array; the fee defaults from CUR.
+   Cross-checked against the app engine by tools/test-landing-grossup.py */
+var GC = [
+  {n:"India", t:1, cr:15, art:"12(2)-(4)"},
+  {n:"Pakistan", t:1, cr:0, art:"VIII(1)"},
+  {n:"Philippines", t:1, cr:15, art:"13(2)"},
+  {n:"Korea, South", t:1, cr:10, art:"14(1)"},
+  {n:"Indonesia", t:1, cr:10, art:"13(2) / P34"},
+  {n:"Thailand", t:1, cr:5, art:"12(2)"},
+  {n:"China", t:1, cr:10, art:"II(2)"},
+  {n:"Mexico", t:1, cr:10, art:"12(2)"},
+  {n:"Ukraine", t:1, cr:10, art:"12(2)"},
+  {n:"Poland", t:1, cr:10, art:"13(2)"},
+  {n:"Romania", t:1, cr:10, art:"12(2)"},
+  {n:"Turkey", t:1, cr:10, art:"12(2)"},
+  {n:"United Kingdom", t:1, cr:0, art:"12(1)"},
+  {n:"Germany", t:1, cr:0, art:"12(1)"},
+  {n:"France", t:1, cr:0, art:"12(1) / 2PIII"},
+  {n:"Netherlands", t:1, cr:0, art:"13(1)"},
+  {n:"Canada", t:1, cr:0, art:"12(2), (3) / 5P7(1)"},
+  {n:"Australia", t:1, cr:5, art:"12(2) / P8"},
+  {n:"Japan", t:1, cr:0, art:"12(1)"},
+  {n:"Hungary", t:0, note:"US-Hungary treaty terminated."},
+  {n:"Russia", t:0, note:"Treaty partially suspended from 16 August 2024."},
+  {n:"Belarus (suspended)", t:0, note:"Treaty partially suspended 17 Dec 2024 - 31 Dec 2026."},
+  {n:"Brazil", t:0, note:"Not in the IRS treaty tables at the date checked."},
+  {n:"Nigeria", t:0, note:"Not in the IRS treaty tables at the date checked."},
+  {n:"Vietnam", t:0, note:"No US income tax treaty in the IRS tables."},
+  {n:"Argentina", t:0, note:"Not in the IRS treaty tables at the date checked."},
+  {n:"Singapore", t:0, note:"Not listed in the IRS tables on the date checked."},
+  {n:"United Arab Emirates", t:0, note:"Not in the IRS treaty tables at the date checked."},
+  {n:"Other / not listed", t:0, note:"No treaty rate on file here."}
+];
+var GCUR = {
+  INR:{p:0.42,f:0.56}, PHP:{p:0.49,f:0.56}, PKR:{p:0.55,f:0.83}, NGN:{p:0.51,f:0.73},
+  BDT:{p:0.68,f:1.49}, UAH:{p:0.58,f:0.66}, EUR:{p:0.29,f:0.53}, GBP:{p:0.33,f:0.58},
+  BRL:{p:0.87,f:0.40}, MXN:{p:0.51,f:0.66}
+};
+var GPAY_LOCAL = ["EUR","GBP","USD","AUD","CAD","CNY","JPY","KES","KRW","MXN","MYR","NOK","NZD","PHP","PLN","RON","SAR","SEK","SGD","THB","VND"];
+
+function gCountry(name) {
+  for (var i = 0; i < GC.length; i++) { if (GC[i].n === name) return GC[i]; }
+  return GC[GC.length - 1];
+}
+
+function gWithhold(o) {
+  var c = gCountry(o.country);
+  var rate = 0, usSourcePct = 0, form = "w8ben", formLabel = "", note = "";
+  if (o.income === "services") {
+    var share = 0;
+    if (o.where === "inside") share = 1;
+    else if (o.where === "mixed") {
+      var td = Number(o.totalDays) || 0, ud = Number(o.usDays) || 0;
+      share = td > 0 ? Math.min(1, Math.max(0, ud / td)) : 0;
+    }
+    usSourcePct = Math.round(share * 1000) / 10;
+    if (share === 0) {
+      rate = 0;
+      form = "w8ben";
+      formLabel = "Form W-8BEN (Part II normally left blank)";
+    } else if (share >= 1) {
+      rate = 30;
+      form = "8233";
+      formLabel = "Form 8233 (treaty exemption) — W-8BEN is not the right form for US-performed services";
+    } else {
+      rate = 30 * share;
+      form = "8233";
+      formLabel = "Form W-8BEN for foreign status + Form 8233 for the US-day portion";
+    }
+  } else {
+    usSourcePct = 100;
+    rate = c.t ? c.cr : 30;
+    form = "w8ben";
+    formLabel = "Form W-8BEN, Part II (line 9 country + line 10 article, rate and royalty type)";
+    if (c.t && c.cr > 0) note = "Line 10: article " + c.art + ", rate " + c.cr + "%, type copyright royalties";
+    if (c.t && c.cr === 0) note = "Line 10: article " + c.art + ", rate 0%, type copyright royalties";
+    if (!c.t) note = c.note || "No treaty rate on file";
+  }
+  return { rate: rate, usSourcePct: usSourcePct, form: form, formLabel: formLabel,
+           note: note, exposure: (Number(o.annual) || 0) * rate / 100 };
+}
+
+function gPayout(amount, dest) {
+  var amt = Number(amount) || 0;
+  var dc = GCUR[dest] || { p: 0, f: 0 };
+  var rows = [];
+  rows.push({ k: "Wise", cost: amt * dc.p / 100 + dc.f });
+  rows.push({ k: "Bank wire (SWIFT)", cost: 35 + 15 + amt * 1.5 / 100 });
+  var recv = Math.max(1, amt * 0.01);
+  var wd = GPAY_LOCAL.indexOf(dest) >= 0 ? 1.50 : amt * 0.02;
+  rows.push({ k: "Payoneer", cost: recv + wd });
+  var pp1 = amt * 0.0349 + 0.49, pp2 = amt * 0.015;
+  var pp3 = Math.max(0, amt - pp1 - pp2) * 0.04;
+  rows.push({ k: "PayPal", cost: pp1 + pp2 + pp3 });
+  rows.sort(function (a, b) { return a.cost - b.cost; });
+  rows.forEach(function (r) { r.net = amt - r.cost; });
+  return { rows: rows, gap: rows[rows.length - 1].cost - rows[0].cost };
+}
+
+function gMoney(v) { return "$" + (Math.round(v * 100) / 100).toFixed(2); }
+function gRate(r) { return (Math.round(r * 10) / 10) + "%"; }
+
+function gRender() {
+  var o = {
+    country: document.getElementById("country").value,
+    income: document.getElementById("income").value,
+    where: document.getElementById("where").value,
+    usDays: document.getElementById("usDays").value,
+    totalDays: document.getElementById("totalDays").value,
+    annual: document.getElementById("annual").value,
+    amount: document.getElementById("amount").value,
+    dest: document.getElementById("dest").value
+  };
+  var w = gWithhold(o);
+  var cls = w.rate === 0 ? "" : (w.rate >= 25 ? " bad" : " warn");
+  var h = '<div class="outlined"><div class="lab">Withholding on this invoice</div>';
+  h += '<div class="verdict' + cls + '" style="margin:8px 0 10px"><div class="big">' + gRate(w.rate) + '</div>';
+  h += '<div style="font-size:13.5px;color:#cbd5e1;margin-top:6px">' + w.formLabel + '</div></div>';
+  h += '<div class="row"><span class="k">US-source share of the invoice</span><span class="v">' + w.usSourcePct + '%</span></div>';
+  h += '<div class="row"><span class="k">At stake a year</span><span class="v">' + gMoney(w.exposure) + '</span></div>';
+  if (w.note) h += '<div class="hint">' + w.note + '</div>';
+  h += '</div>';
+  document.getElementById("verdict").innerHTML = h;
+
+  var p = gPayout(o.amount, o.dest);
+  var r = '<div class="outlined"><div class="lab">One invoice of ' + gMoney(o.amount) + ' → ' + o.dest + '</div>';
+  r += '<table class="t" style="margin-top:8px"><thead><tr><th>Route</th><th class="num">Cost</th><th class="num">Lands</th></tr></thead><tbody>';
+  p.rows.forEach(function (x, i) {
+    r += '<tr' + (i === 0 ? ' class="best"' : '') + '><td><b>' + x.k + '</b></td><td class="num">' + gMoney(x.cost) + '</td><td class="num"><b>' + gMoney(x.net) + '</b></td></tr>';
+  });
+  r += '</tbody></table>';
+  r += '<div class="total"><span class="k">Gap, best to worst</span><b style="color:var(--acc)">' + gMoney(p.gap) + '</b></div></div>';
+  document.getElementById("routes").innerHTML = r;
+}
+
+(function () {
+  ["country", "income", "where", "usDays", "totalDays", "annual", "amount", "dest"].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener("input", gRender);
+    el.addEventListener("change", gRender);
+  });
+  gRender();
+})();
+</script>
+</body>
+</html>

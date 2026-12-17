@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DutyStack — 2027 Tariff &amp; Landed Margin Calculator</title>
+<meta name="description" content="Stack every duty layer (MFN, Section 301, Section 232, MPF) and get the price each sales channel needs for your margin. One offline HTML file, rule pack dated 16 Dec 2026. $29.">
+<meta property="og:title" content="DutyStack — landed cost, then the price you actually need">
+<meta property="og:description" content="Your FOB price is not your cost, and landed cost is not your answer. DutyStack stacks the duty layers and solves the channel price. $29, one file, offline.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="cover.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M8 22l5-12 5 8 3-5 3 9' stroke='%23f59e0b' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b1120; --bg-2:#0f172a; --card:#111827; --line:#1f2937; --line-2:#273449;
+    --ink:#e2e8f0; --muted:#94a3b8; --dim:#64748b;
+    --amber:#f59e0b; --amber-2:#fbbf24; --amber-ink:#1c1206; --soft:#fde68a;
+    --good:#34d399; --bad:#f87171;
+    --max:1040px; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--amber-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+  nav{position:sticky;top:0;z-index:20;background:rgba(11,17,32,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;font-size:18px;color:#fff}
+  .brand svg{display:block}
+  .navlinks{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+  .navlinks a{color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;
+    padding:13px 22px;font-weight:650;font-size:15px;border:1px solid transparent;cursor:pointer;transition:.15s;text-decoration:none}
+  .btn:hover{text-decoration:none}
+  .btn-primary{background:var(--amber);color:var(--amber-ink)}
+  .btn-primary:hover{background:var(--amber-2)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+  .btn-ghost:hover{border-color:#3b4a63}
+  .btn-sm{padding:9px 15px;font-size:14px}
+  header.hero{padding:72px 0 56px;border-bottom:1px solid var(--line);
+    background:radial-gradient(900px 380px at 8% -12%,rgba(245,158,11,.13) 0%,rgba(11,17,32,0) 62%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--amber);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);
+    padding:6px 12px;border-radius:999px}
+  h1{font-size:clamp(33px,5.2vw,52px);line-height:1.06;letter-spacing:-.035em;margin:20px 0 18px;max-width:20ch;color:#fff}
+  .sub{font-size:clamp(17px,2.1vw,19.5px);color:#cbd5e1;max-width:60ch;margin:0 0 28px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .cta small{color:var(--dim);font-size:13.5px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 18px 44px -28px rgba(0,0,0,.9)}
+  .panel-h{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2);
+    font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .panel-b{padding:16px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted)}
+  .row .v{font-variant-numeric:tabular-nums;font-weight:600}
+  .total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px;border-top:1px solid var(--line-2);margin-top:4px}
+  .total b{font-size:29px;letter-spacing:-.02em;color:#fff}
+  .flag{background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.32);border-radius:12px;padding:12px 14px;margin-top:14px}
+  .flag .big{font-size:26px;font-weight:750;color:var(--bad);letter-spacing:-.02em}
+  .deadline{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(245,158,11,.06)}
+  .deadline .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;padding:18px 22px}
+  .deadline b{color:var(--amber)}
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.03em;margin:0 0 10px;color:#fff}
+  .lede{color:var(--muted);max-width:64ch;margin:0 0 32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:17px;color:#fff}
+  .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .card .n{font-size:12px;font-weight:700;color:var(--amber);letter-spacing:.08em;margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:650}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  .calc{display:grid;grid-template-columns:1.1fr .9fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--card)}
+  .calc-in{padding:24px}
+  .calc-out{padding:24px;background:var(--bg-2);border-left:1px solid var(--line)}
+  .field{display:grid;grid-template-columns:1fr 116px;gap:10px;align-items:center;margin-bottom:11px}
+  .field label{font-size:14px;color:var(--muted)}
+  .field input,.field select{width:100%;background:#0b1120;border:1px solid var(--line-2);color:var(--ink);
+    border-radius:9px;padding:8px 10px;font:inherit;font-variant-numeric:tabular-nums}
+  .field input:focus,.field select:focus{outline:2px solid rgba(245,158,11,.45);border-color:var(--amber)}
+  .hint{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+  .price{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:stretch}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+  .box ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px;line-height:1.7}
+  .box li::marker{color:var(--amber)}
+  .pricetag{display:flex;align-items:flex-end;gap:10px;margin:6px 0 4px}
+  .pricetag b{font-size:44px;letter-spacing:-.03em;color:#fff;line-height:1}
+  .pricetag span{color:var(--dim);font-size:14px;padding-bottom:6px}
+  details{border-bottom:1px solid var(--line);padding:15px 0}
+  summary{cursor:pointer;font-weight:600;color:#e2e8f0;font-size:15.5px}
+  summary::marker{color:var(--amber)}
+  details p{color:var(--muted);font-size:14.5px;margin:10px 0 0}
+  .note{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--soft);line-height:1.55}
+  footer{padding:36px 0 56px;color:var(--dim);font-size:13px}
+  footer a{color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+  @media(max-width:820px){
+    .hero-grid,.calc,.price{grid-template-columns:1fr}
+    .calc-out{border-left:0;border-top:1px solid var(--line)}
+    .navlinks{display:none}
+    header.hero{padding:48px 0 40px}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="./">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#111827" stroke="#273449"/><path d="M8 22l5-12 5 8 3-5 3 9" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    DutyStack
+  </a>
+  <div class="navlinks">
+    <a href="#calculator">Try the maths</a>
+    <a href="#inside">What's inside</a>
+    <a href="#price">Price</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="btn btn-primary btn-sm" href="https://opsdesk17.gumroad.com/l/dutystack">Get it — $29</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">Version 1.0.0 · rule pack 16 Dec 2026</span>
+      <h1>Your landed cost is not your answer.</h1>
+      <p class="sub">DutyStack stacks every duty layer that hits a SKU on the day it arrives — MFN, Section 301 lists, forced labour, Section 232, MPF — and then tells you the price each channel needs to keep your margin. One HTML file. Offline. No account.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://opsdesk17.gumroad.com/l/dutystack">Get DutyStack — $29</a>
+        <a class="btn btn-ghost" href="#calculator">Check one SKU below</a>
+      </div>
+      <p class="hint" style="margin-top:14px">One-time payment · 3 preset catalogs · planning estimate, not customs advice.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-h">Upholstered counter stool · China · quote 1 of 2</div>
+      <div class="panel-b">
+        <div class="row"><span class="k">Goods (FOB)</span><span class="v">$12.50</span></div>
+        <div class="row"><span class="k">Freight + insurance</span><span class="v">$3.28</span></div>
+        <div class="row"><span class="k">Section 301 — China list 25%</span><span class="v">$3.13</span></div>
+        <div class="row"><span class="k">Section 232 — furniture 25%</span><span class="v">$3.13</span></div>
+        <div class="row"><span class="k">MPF + HMF + brokerage</span><span class="v">$1.28</span></div>
+        <div class="total"><span class="k">Landed / unit</span><b>$23.35</b></div>
+        <div class="flag">
+          <div style="font-size:13.5px;color:var(--muted)">Amazon at $46.99, after referral, FBA, fuel and PPC</div>
+          <div class="big">−$1.55 <span style="font-size:13px;font-weight:600;color:var(--muted)">per unit</span></div>
+          <div style="font-size:13.5px;color:#cbd5e1;margin-top:6px">A 25% margin needs <b style="color:var(--good)">$80.91</b>. Break-even is $49.37.</div>
+        </div>
+        <div class="hint">Same stool, Vietnam quote: lands $21.06 and needs $75.19. The duty layers moved, not just the unit price.</div>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<div class="deadline"><div class="wrap">
+  <div><b>1 January 2027</b> — Section 232: upholstered wooden furniture 25% → 30%, kitchen cabinets and vanities 25% → 50%.</div>
+  <div style="color:var(--muted);font-size:14px">Set by Proclamation 10976 and amended by Proclamation 11000 (91 FR 1039). Not in force until that date.</div>
+</div></div>
+
+<section id="calculator"><div class="wrap">
+  <h2>Check one SKU right here</h2>
+  <p class="lede">Same engine, same 2026 rule pack, cut down to one US consignment. Freight, FX, brokerage and channel fees are all editable inside the app.</p>
+  <div class="calc">
+    <div class="calc-in">
+      <div class="field"><label for="fob">FOB unit cost (USD)</label><input id="fob" type="number" min="0" step="0.01" value="12.50"></div>
+      <div class="field"><label for="freight">Freight per unit (USD)</label><input id="freight" type="number" min="0" step="0.01" value="3.20"></div>
+      <div class="field"><label for="mfn">MFN duty %</label><input id="mfn" type="number" min="0" step="0.1" value="0"></div>
+      <div class="field"><label for="s301">Section 301 China list %</label><input id="s301" type="number" min="0" step="0.1" value="25"></div>
+      <div class="field"><label for="s232">Section 232 %</label><input id="s232" type="number" min="0" step="0.1" value="25"></div>
+      <div class="field"><label for="origin">Origin</label>
+        <select id="origin">
+          <option>China</option><option>Hong Kong</option><option>Vietnam</option><option>India</option>
+          <option>Mexico</option><option>Malaysia</option><option>European Union</option><option>Taiwan</option>
+          <option>South Korea</option><option>Japan</option><option>United Kingdom</option><option>Other</option>
+        </select></div>
+      <div class="field"><label for="qty">Units in the entry</label><input id="qty" type="number" min="1" step="1" value="120"></div>
+      <p class="hint">US duty is charged on FOB. MPF is 0.3464% with a $31.67 floor and $614.35 cap, HMF 0.125% ocean, brokerage $120 per entry, insurance 0.5%, and a 30% deposit held 50 days at 8% — all allocated across the units in the entry. The app takes every one of these from your own quote.</p>
+    </div>
+    <div class="calc-out">
+      <div class="panel-h" style="background:transparent;border:0;padding:0 0 12px">Cost stack</div>
+      <div id="stack"></div>
+      <p class="hint" style="margin-top:16px" id="channelNote"></p>
+      <p class="hint">Planning estimate. Classification and the final rate are decided by customs — confirm with a licensed broker before you file or reprice.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="inside"><div class="wrap">
+  <h2>What is inside the file</h2>
+  <p class="lede">Six screens, one HTML file. Everything you type stays in your browser (localStorage) — no server, no signup, no API key.</p>
+  <div class="grid">
+    <div class="card"><div class="n">01</div><h3>Duty layer stack</h3><p>MFN, Section 301 China lists, Section 301 forced labour (10% / 12.5% with the capped-total rule), Section 232, AD/CVD, MPF, HMF and brokerage — each on its own line, so you can see which layer moved.</p></div>
+    <div class="card"><div class="n">02</div><h3>EU low-value parcels</h3><p>€3 per item plus €2 per HS line for consignments under €150, with import VAT you cannot reclaim as importer of record. A $2.05 serum lands at $8.81.</p></div>
+    <div class="card"><div class="n">03</div><h3>Channel price solver</h3><p>Amazon FBA, Shopify, Etsy, TikTok Shop, Walmart and wholesale: the price your target margin needs and the break-even floor, with 2026 fee cards you can override.</p></div>
+    <div class="card"><div class="n">04</div><h3>Quote comparison</h3><p>Up to five supplier quotes per SKU on one landed basis — Incoterm, MOQ, tooling, lead time, deposit terms — including the cost of buying up to a MOQ you do not need.</p></div>
+    <div class="card"><div class="n">05</div><h3>Change calendar</h3><p>Dated rule changes with D-days and one click to apply the new rate to a SKU. The 1 Jan 2027 Section 232 step is in the calendar today.</p></div>
+    <div class="card"><div class="n">06</div><h3>CSV and dossier</h3><p>Import a hundred SKUs, export the catalog, and print a one-page landed-cost dossier per catalog — the document you hand a buyer, a bank or an accountant.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Numbers from the shipped build</h2>
+  <p class="lede">Recomputed from the engine while packaging, 16 Dec 2026. Run them yourself in the three preset catalogs.</p>
+  <table>
+    <thead><tr><th>Case</th><th style="text-align:right">Landed</th><th style="text-align:right">What it means</th></tr></thead>
+    <tbody>
+      <tr><td>China ceramic mug set, MFN 9.8 + 301 7.5 + forced labour 12.5</td><td class="num">$6.08</td><td class="num">Amazon $34.99 → +$9.72</td></tr>
+      <tr><td>China upholstered stool, 301 25 + 232 25 (exempt from forced labour)</td><td class="num">$23.35</td><td class="num">Amazon $46.99 → −$1.55</td></tr>
+      <tr><td>Same stool from Vietnam</td><td class="num">$21.06</td><td class="num">25% needs $75.19</td></tr>
+      <tr><td>China kitchen cabinet, 232 25% → 50% from 1 Jan 2027</td><td class="num">$141.68 → $158.68</td><td class="num">+$1,360 per 80 units</td></tr>
+      <tr><td>Korea serum into the EU, €3 + €2 per 2-unit parcel + 19% VAT</td><td class="num">$8.81</td><td class="num">on $2.05 of goods</td></tr>
+      <tr><td>China mug into the EU under €150</td><td class="num">$9.92</td><td class="num">at $14.90 → −$2.48</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="price"><div class="wrap">
+  <h2>One file, one price</h2>
+  <p class="lede">No subscription, no per-SKU metering, no seat count. The rule pack is dated, and corrections are sent to buyers free.</p>
+  <div class="price">
+    <div class="box">
+      <div class="pricetag"><b>$29</b><span>one-time · v1.0.0</span></div>
+      <p style="color:var(--muted);font-size:14.5px;margin:4px 0 0">The whole kit, as a single download.</p>
+      <ul>
+        <li><b>app.html</b> — the calculator, self-contained, works offline from a USB stick</li>
+        <li><b>3 preset catalogs</b> — US furniture and home goods, EU low-value parcels, one SKU from five origins</li>
+        <li><b>Rule pack 16 Dec 2026</b> — every rate, its date and its source, in one document</li>
+        <li><b>Licence</b> — one operator, unlimited own SKUs, output you can send to anyone</li>
+      </ul>
+    </div>
+    <div class="box" style="display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <a class="btn btn-primary" href="https://opsdesk17.gumroad.com/l/dutystack" style="width:100%">Buy on Gumroad — $29</a>
+      <p class="hint" style="margin:0">Checkout runs on Gumroad. Card details never touch this page. The download link arrives immediately after payment.</p>
+      <p class="note" style="margin:0">Planning tool, not customs advice. It does not classify goods. Confirm the HTS line and the rate with a broker before you file an entry or commit to a price.</p>
+      <p class="hint" style="margin:0">Questions before buying: <a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Questions sellers actually ask</h2>
+  <div style="margin-top:18px">
+    <details open><summary>I already use a spreadsheet. Why this?</summary><p>The spreadsheet is the reason this exists. A sheet gives you one total; when a notice lands you rebuild a formula and hope you caught every line. Here each layer is a dated field: change the one that moved and the landed cost, the channel price and the dossier all follow. If your sheet already shows which layer moved, you do not need this.</p></details>
+    <details><summary>Is this accurate enough to price on?</summary><p>It is a planning estimate, and the app says so on every screen and every printed dossier. It shows the rate, the date and the source for each layer so you can check it. Confirm the final number with your broker; use this to decide whether to reprice before the next purchase order.</p></details>
+    <details><summary>Do you classify goods?</summary><p>No. You enter the HTS or TARIC line and the rate; the app costs what you file under. Classification decisions stay with you and your broker — that is deliberate.</p></details>
+    <details><summary>Does it connect to Shopify or Amazon?</summary><p>No, and it does not try to. It reads a CSV and works offline, which is why it covers sellers on Amazon, Etsy, TikTok Shop, Walmart and a Shopify store at the same time. Apps that live inside one store only see one store.</p></details>
+    <details><summary>What happens when rates change?</summary><p>The rule pack is dated. You change the field that moved, or the whole pack when a new one ships. Corrections are sent to buyers free — email the SKU line and the rate you expected.</p></details>
+    <details><summary>Is my catalog uploaded anywhere?</summary><p>No. Everything is stored in your browser's localStorage on your own machine. Back it up with <i>Backup JSON</i> and keep the file; clearing browser data deletes the catalog.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>DutyStack v1.0.0 · rule pack 2026-12-16 · © 2026 Dongho Lee</div>
+  <div><a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> · <a href="../">SellerOps Lab</a></div>
+  <div style="flex-basis:100%;color:#475569">DutyStack is a planning tool. It is not customs, legal, tax or accounting advice, and it does not classify goods.</div>
+</div></footer>
+
+<script id="calc">
+/* Landing micro-calculator: one US consignment, same rules as app.html.
+   FOB basis, MPF floor/cap, HMF, brokerage $120, insurance 0.5%, forced-labour
+   rates with the capped-total mechanism, Section 232 exemption from forced labour.
+   Cross-checked against the app engine by tools/test-landing-dutystack.py */
+function forcedLabor(origin, mfn, s232covered) {
+  var FL_10 = ['Argentina','Bangladesh','Cambodia','Canada','Ecuador','El Salvador','Guatemala','Honduras',
+    'India','Indonesia','Jordan','Malaysia','Mexico','Pakistan','Sri Lanka','Trinidad and Tobago','United Kingdom'];
+  var FL_12_5 = ['Algeria','Australia','China','Hong Kong','Vietnam','Brazil','Chile','Colombia','Egypt',
+    'Kazakhstan','Kuwait','Morocco','New Zealand','Nigeria','Norway','Peru','Philippines','Qatar','Russia',
+    'Saudi Arabia','Singapore','South Africa','Thailand','Turkiye','United Arab Emirates','Uruguay'];
+  var CAP_10 = ['European Union','Taiwan'];
+  var CAP_12_5 = ['South Korea','Japan','Switzerland'];
+  if (s232covered) return 0;
+  if (CAP_10.indexOf(origin) >= 0) return Math.max(0, 10 - mfn);
+  if (CAP_12_5.indexOf(origin) >= 0) return Math.max(0, 12.5 - mfn);
+  if (FL_10.indexOf(origin) >= 0) return 10;
+  if (FL_12_5.indexOf(origin) >= 0) return 12.5;
+  return 0;
+}
+
+function dsLanded(o) {
+  var n = function (v) { var x = parseFloat(v); return isFinite(x) ? x : 0; };
+  var fob = Math.max(0, n(o.fob));
+  var freight = Math.max(0, n(o.freight));
+  var qty = Math.max(1, Math.round(n(o.qty)));
+  var ins = (fob + freight) * 0.005;
+  var basis = fob;
+  var mfn = Math.max(0, n(o.mfn));
+  var s301 = (o.origin === 'China' || o.origin === 'Hong Kong') ? Math.max(0, n(o.s301)) : 0;
+  var s232 = Math.max(0, n(o.s232));
+  var flRate = forcedLabor(o.origin, mfn, s232 > 0);
+  var entryValue = basis * qty;
+  var mpf = Math.min(614.35, Math.max(31.67, entryValue * 0.003464));
+  var hmf = entryValue * 0.00125;
+  var fees = (mpf + hmf + 120) / qty;
+  var lines = {
+    mfn: basis * mfn / 100,
+    s301: basis * s301 / 100,
+    fl: basis * flRate / 100,
+    s232: basis * s232 / 100
+  };
+  var duty = lines.mfn + lines.s301 + lines.fl + lines.s232;
+  /* cash tied up in the supplier deposit: 30% for 50 days at 8% a year, the preset's terms */
+  var carry = fob * 0.30 * (50 / 365) * 0.08;
+  var landed = fob + freight + ins + duty + fees + carry;
+  return {
+    landed: landed, goods: fob, freight: freight, insurance: ins, lines: lines, carry: carry,
+    flRate: flRate, s301Rate: s301, duty: duty, fees: fees, mpf: mpf, hmf: hmf,
+    dutyShare: landed ? duty / landed : 0, dutyOnGoods: fob ? duty / fob : 0
+  };
+}
+
+function render() {
+  var o = {
+    fob: document.getElementById('fob').value,
+    freight: document.getElementById('freight').value,
+    mfn: document.getElementById('mfn').value,
+    s301: document.getElementById('s301').value,
+    s232: document.getElementById('s232').value,
+    origin: document.getElementById('origin').value,
+    qty: document.getElementById('qty').value
+  };
+  var r = dsLanded(o);
+  var money = function (v) { return '$' + (Math.round(v * 100) / 100).toFixed(2); };
+  var row = function (k, v, dim) {
+    return '<div class="row"' + (dim ? ' style="opacity:.55"' : '') + '><span class="k">' + k +
+           '</span><span class="v">' + v + '</span></div>';
+  };
+  var h = '';
+  h += row('Goods (FOB)', money(r.goods));
+  h += row('Freight', money(r.freight));
+  h += row('Cargo insurance 0.5%', money(r.insurance));
+  h += row('MFN duty', money(r.lines.mfn), !r.lines.mfn);
+  h += row('Section 301 — China list', money(r.lines.s301), !r.lines.s301);
+  h += row('Section 301 — forced labour (' + (r.flRate ? r.flRate + '%' : 'none') + ')', money(r.lines.fl), !r.lines.fl);
+  h += row('Section 232', money(r.lines.s232), !r.lines.s232);
+  h += row('MPF + HMF + brokerage', money(r.fees));
+  h += row('Cash in deposit (30%, 50 days, 8%)', money(r.carry));
+  h += '<div class="total"><span class="k">Landed / unit</span><b>' + money(r.landed) + '</b></div>';
+  document.getElementById('stack').innerHTML = h;
+  document.getElementById('channelNote').textContent =
+    'Duty is ' + Math.round(r.duty / (r.goods + r.freight) * 1000) / 10 + '% of the goods + freight and ' +
+    Math.round(r.dutyShare * 1000) / 10 + '% of landed cost. MPF for this entry: ' + money(r.mpf) +
+    ', HMF ' + money(r.hmf) + '.';
+}
+
+(function () {
+  ['fob','freight','mfn','s301','s232','origin','qty'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

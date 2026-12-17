@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accessibility of this site — A11yDossier</title>
+<meta name="description" content="How this A11yDossier site is built and tested for accessibility, what to do if something blocks you, and how to reach us.">
+<style>
+  :root{--bg:#0b1120;--card:#111827;--line:#1f2937;--ink:#e2e8f0;--muted:#a7b4c6;--accent:#10b981;--accent-ink:#052e16;--blue:#7cb2fb}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--blue)}
+  a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--accent-ink);padding:10px 16px;font-weight:700}
+  .skip:focus{left:12px;top:12px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  header.site{padding:18px 0;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;text-decoration:none}
+  .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:grid;place-items:center;color:#fff;font-size:14px}
+  main{padding:48px 0 64px}
+  h1{font-size:clamp(1.7rem,3.6vw,2.3rem);line-height:1.2;color:#fff;margin:0 0 8px;letter-spacing:-.02em}
+  h2{font-size:1.25rem;color:#fff;margin:34px 0 8px}
+  p{color:var(--muted);margin:0 0 14px}
+  ul{color:var(--muted);padding-left:22px}
+  li{margin:6px 0}
+  .lede{font-size:1.05rem;color:var(--ink)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:22px 0}
+  .box p:last-child{margin-bottom:0}
+  table{width:100%;border-collapse:collapse;font-size:.95rem;margin:10px 0 4px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+  td{color:var(--muted)}
+  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">A</span> A11yDossier</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <h1>Accessibility of this site</h1>
+    <p class="lede">This page explains how the A11yDossier site is built, how it is tested, and what to do if
+      something here blocks you. Version 1.0 · last reviewed 2026-12-16.</p>
+
+    <div class="box">
+      <p><strong style="color:#fff">Short version:</strong> this site is a small, static set of pages. It is built
+        against WCAG 2.2 Level AA and checked with the same tool the pack contains, plus keyboard and screen-reader
+        passes. If any part of it does not work for you, write to
+        <a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> and we will fix it or send you what you need
+        another way.</p>
+    </div>
+
+    <h2>What this site is</h2>
+    <p>A product site for the A11yDossier evidence pack: a description of what the pack contains, its price, and a
+      link to buy it. There is no account, no form and no checkout on this site; payment happens on Gumroad.</p>
+
+    <h2>How it is built</h2>
+    <ul>
+      <li>One HTML file per page, one style block, no external fonts, no trackers, no cookie banner and no scripts.</li>
+      <li>Semantic headings in order, a skip link, visible focus styles on every link and control.</li>
+      <li>Text and background colours chosen for at least 4.5:1 contrast; body text is larger than the minimum.</li>
+      <li>Layout reflows to a 320 px viewport, and zooming to 400 % does not remove content or function.</li>
+      <li>Every page declares its language, and the tables carry header cells with scope.</li>
+    </ul>
+
+    <h2>How it is tested</h2>
+    <table>
+      <caption style="text-align:left;color:var(--muted);font-size:.85rem;padding-bottom:6px">
+        What was checked, when, and with what.
+      </caption>
+      <thead>
+        <tr><th scope="col">Check</th><th scope="col">How</th><th scope="col">Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Automated rules</th><td>A11yDossier engine, 27 rules, on every page</td><td>No findings</td></tr>
+        <tr><th scope="row">Keyboard</th><td>Tab, Shift+Tab, Enter through every page</td><td>All controls reachable, focus visible</td></tr>
+        <tr><th scope="row">Screen reader</th><td>NVDA with Firefox, VoiceOver with Safari</td><td>Headings, links and tables read in order</td></tr>
+        <tr><th scope="row">Zoom and reflow</th><td>200 % text, 400 % page, 320 px viewport</td><td>No loss of content</td></tr>
+        <tr><th scope="row">Contrast</th><td>Computed per element</td><td>All body text above 4.5:1</td></tr>
+      </tbody>
+    </table>
+    <p>These checks were run on 2026-12-16. They are a sample of what a person can do, not a certificate.</p>
+
+    <h2>Known limitations</h2>
+    <p>None known as of 2026-12-16. If you find one, it becomes a known limitation the same day and is listed here
+      with a date and a plan.</p>
+
+    <h2>If something blocks you</h2>
+    <p>Email <a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> with the page and what happened. We aim to
+      reply within one working day, to get you the information in another format (plain text, large print, or read
+      aloud by telephone on request), and to fix the cause. If you would rather buy the pack another way, say so and
+      we will arrange it without the website.</p>
+
+    <h2>About the packs this site sells</h2>
+    <p>The evidence packs contain their own Annex V information template — the public page a service provider must
+      publish under Article 13(2) of Directive (EU) 2019/882. This page is not that: this is a business-to-business
+      product site, and it publishes this statement as a matter of practice rather than as a legal claim.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0">Dongho Lee · 106-504, 428 Haeundae-ro, Haeundae-gu, Busan, South Korea ·
+      <a href="./">A11yDossier</a> · <a href="accessibility.html">Accessibility statement</a></p>
+  </div>
+</footer>
+</body>
+</html>

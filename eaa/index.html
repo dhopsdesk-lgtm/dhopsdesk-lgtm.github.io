@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A11yDossier — EAA accessibility audit and Art 13/14 evidence pack</title>
+<meta name="description" content="Audit a website against the European Accessibility Act's WCAG 2.2 AA benchmark and produce the Annex V page, Art 13 monitoring procedure, Art 13(4) log and Art 14 assessment an authority asks for. One HTML file, offline, $149.">
+<style>
+  :root{
+    --bg:#0b1120; --card:#111827; --line:#1f2937; --ink:#e2e8f0; --muted:#94a3b8;
+    --accent:#10b981; --accent-ink:#052e16; --blue:#60a5fa; --violet:#a78bfa;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--blue)}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--accent-ink);padding:10px 16px;font-weight:700;z-index:50}
+  .skip:focus{left:12px;top:12px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header.site{padding:20px 0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.2px;color:#fff;text-decoration:none}
+  .mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .nav .spacer{flex:1}
+  .nav a.plain{color:var(--muted);text-decoration:none;font-size:.95rem}
+  .nav a.plain:hover{color:#fff;text-decoration:underline}
+  .btn{display:inline-block;text-decoration:none;padding:12px 20px;border-radius:9px;font-weight:700;font-size:1rem}
+  .btn.pri{background:var(--accent);color:var(--accent-ink)}
+  .btn.pri:hover{background:#34d399}
+  .btn.sec{background:var(--line);color:var(--ink)}
+  .btn.sec:hover{background:#2b3a4f}
+  .eyebrow{color:var(--accent);font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px}
+  h1{font-size:clamp(1.9rem,4vw,2.9rem);line-height:1.15;margin:0 0 14px;color:#fff;letter-spacing:-.02em}
+  h2{font-size:clamp(1.4rem,2.6vw,1.85rem);margin:0 0 10px;color:#fff;letter-spacing:-.01em}
+  h3{font-size:1.1rem;margin:0 0 6px;color:#fff}
+  .lede{font-size:1.15rem;color:var(--muted);margin:0 0 22px;max-width:62ch}
+  .hero{padding:64px 0 48px}
+  .hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 18px}
+  .pill{display:inline-block;background:#0f2a22;color:#6ee7b7;border:1px solid #134e3a;border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700}
+  section{padding:52px 0;border-top:1px solid var(--line)}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card p{color:var(--muted);margin:0;font-size:.95rem}
+  .card ul{color:var(--muted);font-size:.95rem;padding-left:20px;margin:10px 0 0}
+  .card li{margin:4px 0}
+  table{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:8px}
+  caption{text-align:left;color:var(--muted);font-size:.85rem;padding-bottom:8px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;background:#0e1626}
+  tbody th{color:var(--ink);font-weight:600}
+  td{color:var(--muted)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:#0e1626;padding:2px 6px;border-radius:4px;color:#c7d2fe}
+  .price{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:22px}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column}
+  .plan.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .amount{font-size:2.4rem;font-weight:800;color:#fff;letter-spacing:-.02em;margin:6px 0 2px}
+  .amount small{font-size:1rem;font-weight:600;color:var(--muted)}
+  .plan ul{color:var(--muted);font-size:.95rem;padding-left:20px;margin:14px 0 22px;flex:1}
+  .plan li{margin:6px 0}
+  .note{background:#0e1626;border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:10px;padding:18px 20px;margin-top:22px}
+  .note p{margin:0;color:var(--muted);font-size:.95rem}
+  .note strong{color:#fff}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:12px}
+  details summary{cursor:pointer;font-weight:700;color:#fff}
+  details p{color:var(--muted);margin:10px 0 0}
+  footer{background:#080d18;border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:.9rem}
+  footer a{color:var(--muted)}
+  .foot{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+  .checks{columns:2;column-gap:28px;padding-left:0;list-style:none;margin:14px 0 0;font-size:.93rem;color:var(--muted)}
+  .checks li{break-inside:avoid;margin:0 0 8px;padding-left:22px;position:relative}
+  .checks li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:800}
+  @media (max-width:640px){ .checks{columns:1} }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true">A</span> A11yDossier</a>
+    <span class="spacer"></span>
+    <a class="plain" href="#inside">What's inside</a>
+    <a class="plain" href="#articles">Art 13/14</a>
+    <a class="plain" href="#pricing">Pricing</a>
+    <a class="plain" href="#faq">FAQ</a>
+    <a class="btn pri" href="https://opsdesk17.gumroad.com/l/a11ydossier">Buy — $149</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <p class="eyebrow">European Accessibility Act · Directive (EU) 2019/882</p>
+    <h1>Answer the EAA question with a report, not a screenshot.</h1>
+    <p class="lede">
+      A11yDossier audits a client's site against the WCAG 2.2 AA benchmark the Act is measured by, then hands you
+      the paperwork the Act actually requires: the Annex V information page, its oral-format script, the Art 13(3)
+      monitoring procedure, the Art 13(4) corrective-action log, and the Art 14 burden assessment.
+    </p>
+    <div class="actions">
+      <a class="btn pri" href="https://opsdesk17.gumroad.com/l/a11ydossier">Buy the pack — $149</a>
+      <a class="btn sec" href="#inside">See what's inside</a>
+    </div>
+    <p><span class="pill">One HTML file</span> <span class="pill">Runs offline</span> <span class="pill">No account, no telemetry</span> <span class="pill">Unlimited client reports</span></p>
+  </div>
+
+  <section aria-labelledby="why">
+    <div class="wrap">
+      <h2 id="why">Audits are the easy half. The documentation is what gets asked for.</h2>
+      <p class="lede">Under the EAA a service provider has two duties: design and provide the service accessibly (Art 13(1)), and
+        document it — Annex V information in written <strong>and oral</strong> form (Art 13(2)), procedures that keep it true as the
+        site changes (Art 13(3)), corrective action and authority notice (Art 13(4)), a documented disproportionate-burden
+        assessment kept five years (Art 14), and an evidence file for a reasoned request (Art 13(5)).</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Most tools stop at a score</h3>
+          <p>A red number with no owner, no hours and no document trail answers nobody's procurement questionnaire.</p>
+        </div>
+        <div class="card">
+          <h3>Most statements stop at the written page</h3>
+          <p>Art 13(2) asks for written and oral format. The oral route — a staffed line and a script — is the half almost everyone skips, and the half a customer who cannot use the page actually needs.</p>
+        </div>
+        <div class="card">
+          <h3>Most "exemptions" stop at an assertion</h3>
+          <p>Art 14 requires an assessment, on the Annex VI criteria, documented, kept for five years, renewed at least every five. This pack gives you the worksheet, the cost table and the notification letter.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="inside">
+    <div class="wrap">
+      <h2 id="inside">What's inside the pack</h2>
+      <p class="lede">A working audit tool, six Article 13/14 templates, two checklists, and a licence that lets you brand and sell the output. 76 KB, no dependencies.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>The audit tool</h3>
+          <ul>
+            <li>Scope decision with article citations, the national authority and the maximum penalty</li>
+            <li>27 deterministic checks on pasted source, an uploaded file, or the rendered DOM</li>
+            <li>Findings with element, snippet, users affected, fix and hours</li>
+            <li>White-label PDF report, A4, page breaks set</li>
+            <li>Saved packs, JSON export, findings CSV</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>The Art 13/14 templates</h3>
+          <ul>
+            <li>Annex V information page + terms insert (Art 13(2))</li>
+            <li>Oral-format script, call protocol and log (Art 13(2))</li>
+            <li>Monitoring procedure and release gate (Art 13(3))</li>
+            <li>Corrective-action log + authority letter (Art 13(4))</li>
+            <li>Disproportionate-burden assessment (Art 14, Annex VI)</li>
+            <li>Authority-request evidence index (Art 13(5))</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>The checklists</h3>
+          <ul>
+            <li>Launch checklist: before selling, per client, at delivery, per release</li>
+            <li>Manual test worksheet: the 14 tests no scanner can do, with evidence columns</li>
+            <li>The traps: overlays that do not fix markup, claims you cannot support, the microenterprise line at 10 staff</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-top:34px">The 27 checks</h3>
+      <ul class="checks">
+        <li>Alternative text on images, image buttons, image maps</li>
+        <li>Contrast maths (4.5:1, 3:1 for large text)</li>
+        <li>Form labels, placeholder-only fields flagged separately</li>
+        <li>Radio/checkbox groups without fieldset and legend</li>
+        <li>Heading structure: missing H1, skipped levels</li>
+        <li>Data tables without header cells</li>
+        <li>Missing <code>autocomplete</code> on personal-data inputs</li>
+        <li>Zoom blocked by the viewport meta tag</li>
+        <li>Click handlers on non-interactive elements</li>
+        <li>Positive <code>tabindex</code></li>
+        <li>Meta refresh, marquee, blink</li>
+        <li>Missing skip link and <code>&lt;main&gt;</code></li>
+        <li>Missing, empty or boilerplate page title</li>
+        <li>Empty, icon-only or "read more" link text</li>
+        <li>Focus outlines removed with no replacement</li>
+        <li><code>aria-label</code> that does not contain the visible label</li>
+        <li>Focusable elements inside <code>aria-hidden</code></li>
+        <li>Buttons and role=button with no accessible name</li>
+        <li>Iframes without a title</li>
+        <li>Missing or malformed <code>lang</code></li>
+        <li>Duplicate IDs (advisory)</li>
+        <li>Password paste blocking, <code>autocomplete="off"</code></li>
+        <li>Targets smaller than 24×24 px</li>
+        <li>Overlay and widget scripts detected</li>
+        <li>CAPTCHA that blocks checkout</li>
+        <li>No Annex V information page linked</li>
+        <li>PDF links (EN 301 549 document clause)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="articles">
+    <div class="wrap">
+      <h2 id="articles">Which template answers which article</h2>
+      <table>
+        <caption>Mapping of the pack's templates to Directive (EU) 2019/882. Article text: EUR-Lex, CELEX 32019L0882.</caption>
+        <thead>
+          <tr><th scope="col">Requirement</th><th scope="col">Article</th><th scope="col">In the pack</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Design and provide the service accessibly</th><td>Art 13(1), Art 4, Annex I §III–IV</td><td>Audit findings + remediation hours in the report</td></tr>
+          <tr><th scope="row">Annex V information, public, written and oral, accessible, kept while the service runs</th><td>Art 13(2), Annex V</td><td>Templates 01 and 02</td></tr>
+          <tr><th scope="row">Procedures that keep the service conformant as it changes</th><td>Art 13(3)</td><td>Template 03</td></tr>
+          <tr><th scope="row">Corrective measures and immediate notice to the national authority</th><td>Art 13(4)</td><td>Template 04</td></tr>
+          <tr><th scope="row">All information on a reasoned request from an authority</th><td>Art 13(5)</td><td>Template 06</td></tr>
+          <tr><th scope="row">Fundamental alteration or disproportionate burden assessed, documented, kept five years</th><td>Art 14(2)–(5), Annex VI</td><td>Template 05</td></tr>
+          <tr><th scope="row">Services exemption for microenterprises (under 10 staff and ≤ €2m)</th><td>Art 3(23), Art 4(5)</td><td>Scope step in the tool</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="pricing">
+    <div class="wrap">
+      <h2 id="pricing">Pricing</h2>
+      <p class="lede">One licence covers your agency and unlimited client reports. Brand the PDFs, deliver them, charge for them.</p>
+      <div class="price">
+        <div class="plan featured">
+          <p class="pill">Audit Pack</p>
+          <p class="amount">$149 <small>one-off</small></p>
+          <ul>
+            <li>The audit tool — single HTML file, offline</li>
+            <li>All six Art 13/14 templates</li>
+            <li>Both checklists and the manual test worksheet</li>
+            <li>Unlimited audits and branded client reports</li>
+            <li>Version 1.x updates at no cost</li>
+          </ul>
+          <a class="btn pri" href="https://opsdesk17.gumroad.com/l/a11ydossier">Buy the pack — $149</a>
+        </div>
+        <div class="plan">
+          <p class="pill">Agency</p>
+          <p class="amount">$99 <small>/ month</small></p>
+          <ul>
+            <li>Everything in the Audit Pack</li>
+            <li>Updates and new market-language templates while subscribed</li>
+            <li>Priority email support on live engagements</li>
+            <li>Cancel any time</li>
+          </ul>
+          <p class="pill" style="color:var(--muted)">Agency licence — in the works</p>
+          <p style="color:var(--muted);font-size:.9rem">Not on sale yet. Email <a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> if you want it first.</p>
+        </div>
+      </div>
+      <div class="note">
+        <p><strong>What you are buying, plainly.</strong> Evidence of the checks performed, the findings, the remediation plan and the
+          documentation the Directive requires. Not a certificate, not a legal opinion, and not a guarantee that a site is
+          free of barriers. Automated rules catch roughly a third of WCAG issues — the report says so on its face, and the
+          manual plan covers the rest.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq">
+    <div class="wrap">
+      <h2 id="faq">Questions</h2>
+
+      <details>
+        <summary>Is this a compliance certificate?</summary>
+        <p>No. It produces evidence of checks performed and the documentation the Act requires. No tool can certify a
+          website, and the pack never uses the word "compliant" in a report it generates.</p>
+      </details>
+      <details>
+        <summary>Does it audit the rendered page or only the HTML?</summary>
+        <p>Both. Paste page source, upload a file, or use the bookmarklet to copy what the browser has rendered — that
+          catches components built by JavaScript.</p>
+      </details>
+      <details>
+        <summary>Will it test our checkout?</summary>
+        <p>It detects and prices what is visible in the source, including CAPTCHA and overlay scripts, and the manual plan
+          walks the real checkout with a keyboard and a screen reader. Payment iframes on another origin cannot be audited
+          from source by anyone, and the report states that.</p>
+      </details>
+      <details>
+        <summary>Do we need a server, an account or an extension?</summary>
+        <p>No. One HTML file, opened in any modern browser. Nothing you paste leaves the machine, and there is no telemetry.</p>
+      </details>
+      <details>
+        <summary>Is it legal advice?</summary>
+        <p>No. The templates are drafting aids for you and your client's counsel, and they must be translated into the
+          language(s) of the market before publication. Statements are dated; re-check the law before relying on them.</p>
+      </details>
+      <details>
+        <summary>How do refunds work?</summary>
+        <p>14 days, no questions. Tell us what did not work — it is the fastest way the next version improves.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="buy-h">
+    <div class="wrap" id="buy">
+      <h2 id="buy-h">Get the pack</h2>
+      <p class="lede">$149 one-off. Instant download after payment — a 76 KB zip with the tool, six templates, two checklists and the licence.</p>
+      <p><a class="btn pri" href="https://opsdesk17.gumroad.com/l/a11ydossier">Buy the pack — $149</a></p>
+      <p style="color:var(--muted);font-size:.9rem">Questions before you buy: <a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a> — answered within one working day.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <p style="margin:0 0 6px"><strong style="color:#fff">A11yDossier</strong> v1.0.0 · an evidence pack, not a certification</p>
+      <p style="margin:0">Dongho Lee · 106-504, 428 Haeundae-ro, Haeundae-gu, Busan, South Korea</p>
+    </div>
+    <div>
+      <p style="margin:0 0 6px"><a href="mailto:dh.opsdesk@gmail.com">dh.opsdesk@gmail.com</a></p>
+      <p style="margin:0"><a href="accessibility.html">Accessibility statement</a> · <a href="../">All packs</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
